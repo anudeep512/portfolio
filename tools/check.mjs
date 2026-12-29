@@ -140,6 +140,21 @@ const jobs = [
     const after = await page.evaluate(() => document.documentElement.dataset.theme);
     ok(before === "dark" && after === "light", "dark is the default, and the switch is remembered on the next page");
   },
+  async () => {
+    // A phone browser in dark mode darkens light pages by itself, unless they ask it not to.
+    const forced = await chromium.launch({ args: ["--blink-settings=forceDarkModeEnabled=true"] });
+    const page = await forced.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+    await page.addInitScript(() => { localStorage.theme = "light"; });
+    await page.goto(SITE);
+    const shot = (await page.screenshot({ clip: { x: 2, y: 200, width: 1, height: 1 } })).toString("base64");
+    const level = await page.evaluate(async data => {
+      const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
+      const pen = document.createElement("canvas").getContext("2d"); pen.drawImage(image, 0, 0);
+      return pen.getImageData(0, 0, 1, 1).data[0];
+    }, shot);
+    await forced.close();
+    ok(level > 200, `light mode stays light in a dark phone browser (paper level ${level})`);
+  },
   // No page may scroll sideways, in either colour mode.
   ...[[320, 568], [390, 844], [844, 390], [820, 1180], [1024, 768], [1440, 900], [2560, 1440]].map(([width, height]) => async () => {
     for (const theme of ["dark", "light"]) for (const path of ["", "projects/", "work/", "blog/"]) {

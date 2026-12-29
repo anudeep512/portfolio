@@ -68,9 +68,10 @@ The owner chose these. Don't undo one without asking.
 **Colour modes**
 - Dark is the default. The switch at the top right is remembered in `localStorage.theme`. An inline script in `<head>` sets the mode before the first paint, so there is no flash.
 - Dark values are in `:root` and `.iso-svg`, light values under `[data-theme=light]`. A new colour needs both.
+- Light mode uses `color-scheme: only light`. Without `only`, a phone browser in dark mode darkens the light page by itself.
 - In dark mode the drawings stay **light objects on a dark sheet**. Dark objects on a dark sheet were tried and looked flat.
 
-**Tab icon:** A and P sharing one stem, white on a red tile, picked by the owner from 12. It must stay readable at 16 pixels.
+**Tab icon:** A and P sharing one stem, in black and white, picked by the owner. Red was tried and rejected. The tile is black in a light browser and white in a dark one. It must stay readable at 16 pixels.
 
 **Header:** only the menu, centred, with the open page filled in red. No name or logo at the left.
 
