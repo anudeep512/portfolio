@@ -10,6 +10,9 @@ fn main() -> io::Result<()> {
         fs::create_dir_all(&dir)?;
         fs::write(dir.join("index.html"), pages::html(page))?;
     }
+    let about = Path::new(&out).join("about");
+    fs::create_dir_all(&about)?;
+    fs::write(about.join("index.html"), pages::ABOUT)?;
     Ok(())
 }
 
