@@ -5,12 +5,12 @@ edition = "2021"
 description = "Renders the portfolio pages to plain HTML files"
 
 [workspace]
-members = ["hall"]
+members = ["drawing"]
 
 [dependencies]
 leptos = { version = "0.8", features = ["ssr"] }
 
-[profile.release.package.hall]
+[profile.release.package.drawing]
 opt-level = "z"
 
 [profile.wasm]

@@ -5,14 +5,16 @@ pub struct Page {
     /// Folder the page is written to. Home has none.
     pub path: &'static str,
     pub about: &'static str,
+    /// What the drawing beside the page shows.
+    pub drawing: &'static str,
 }
 
 pub const ALL: &[Page] = &[
-    Page { name: "Home", path: "", about: "Anudeep Rao, data engineer in Bengaluru." },
-    Page { name: "About", path: "about", about: "About Anudeep Rao." },
-    Page { name: "Projects", path: "projects", about: "Projects by Anudeep Rao." },
-    Page { name: "Work", path: "work", about: "Where Anudeep Rao has worked." },
-    Page { name: "Blog", path: "blog", about: "Writing by Anudeep Rao." },
+    Page { name: "Home", path: "", about: "Anudeep Rao, data engineer in Bengaluru.", drawing: "One building, pulled apart floor by floor: a studio, a workshop, a machine hall and a reading room. The red blocks are data on the move." },
+    Page { name: "About", path: "about", about: "About Anudeep Rao.", drawing: "The studio. On the board, a graph being searched." },
+    Page { name: "Projects", path: "projects", about: "Projects by Anudeep Rao.", drawing: "The workshop. The glasses, the text samples, the photo wall, the four-track machine and the small building are all on this page." },
+    Page { name: "Work", path: "work", about: "Where Anudeep Rao has worked.", drawing: "The machine hall. Records come in on three lanes, pass two operators and end up in the store." },
+    Page { name: "Blog", path: "blog", about: "Writing by Anudeep Rao.", drawing: "The reading room. The shelves are empty until the first post." },
 ];
 
 /// Links are relative, so the site works both under /portfolio/ and on its own domain.
@@ -29,7 +31,7 @@ fn about() -> impl IntoView {
     view! {
         <p>"I'm a data engineer at Goldman Sachs in Bengaluru. I build streaming and large-scale analytics pipelines, mostly in Java and Python."</p>
         <p>"Before that I studied computer science at IIT Hyderabad, from 2021 to 2025. I was a teaching assistant for Introduction to Programming, and I spent a semester making graph search run in parallel."</p>
-        <p>"In my free time I mostly play video games. That's where this hall comes from."</p>
+        <p>"In my free time I mostly play video games."</p>
         <h2>"What I work with"</h2>
         <dl>
             <dt>"Languages"</dt><dd>"Java, Python, SQL, C++, C, Kotlin, JavaScript"</dd>
@@ -62,7 +64,7 @@ fn projects() -> impl IntoView {
             <p>"A small language for parallel programs, and its compiler. Tasks and timing across thread counts are part of the language, and it compiles down to C++."</p>
         })}
         {entry(link("https://github.com/anudeep512/portfolio", "This site"), "Rust, Leptos, WebGL2", view! {
-            <p>"The hall behind this text is drawn live by a small renderer written in Rust. Every stone is placed by code, and the fire casts the shadows."</p>
+            <p>"The building beside this text is drawn live by a small renderer written in Rust. Every wall, chair and conveyor is placed by code, and the lines are inked again on every frame."</p>
         })}
         <section>
             <h2>"Smaller ones, from college"</h2>
@@ -120,6 +122,7 @@ pub fn html(page: &Page) -> String {
     } else {
         view! { <p class="name"><a href=root>"Anudeep Rao"</a></p> }.into_any()
     };
+    let intro = home.then(|| view! { <p class="intro">"Data engineer at Goldman Sachs, Bengaluru. I build streaming and large-scale analytics pipelines."</p> });
     let main = (!home).then(|| view! { <main><h1>{page.name}</h1>{content(page)}</main> });
     let section = if home { "home" } else { page.path };
 
@@ -130,21 +133,21 @@ pub fn html(page: &Page) -> String {
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <title>{title}</title>
                 <meta name="description" content=page.about/>
-                <meta name="theme-color" content="#0b0c0c"/>
+                <meta name="theme-color" content="#f3f4f3"/>
                 <link rel="icon" href=format!("{root}assets/icon.svg")/>
-                <link rel="preload" href=format!("{root}assets/fell.woff2") r#as="font" r#type="font/woff2" crossorigin="anonymous"/>
-                <link rel="preload" href=format!("{root}assets/garamond.woff2") r#as="font" r#type="font/woff2" crossorigin="anonymous"/>
+                <link rel="preload" href=format!("{root}assets/lettering.woff2") r#as="font" r#type="font/woff2" crossorigin="anonymous"/>
+                <link rel="preload" href=format!("{root}assets/instrument.woff2") r#as="font" r#type="font/woff2" crossorigin="anonymous"/>
                 <link rel="stylesheet" href=format!("{root}assets/site.css")/>
                 <script r#type="module" src=format!("{root}assets/site.js")></script>
             </head>
             <body>
-                <canvas id="hall" aria-hidden="true"></canvas>
+                <canvas id="drawing" aria-hidden="true"></canvas>
                 <div id="page" data-section=section>
-                    <header>{name}<a class="to-menu" href="#menu">"Menu"</a></header>
+                    <header>{name}{intro}<a class="to-menu" href="#menu">"Menu"</a></header>
                     <nav id="menu" aria-label="Sections">{links}</nav>
+                    <figure><div id="frame"></div><figcaption>{page.drawing}</figcaption></figure>
                     {main}
                 </div>
-                <p class="hint" aria-hidden="true"><kbd>"↑ ↓"</kbd>" choose "<kbd>"Enter"</kbd>" open"</p>
             </body>
         </html>
     };

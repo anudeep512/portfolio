@@ -3,8 +3,8 @@
 The portfolio site of Anudeep Rao, live at <https://anudeep512.github.io/portfolio/>.
 
 - `src/` writes the pages with Leptos. The words are in `src/pages.rs`.
-- `hall/` is the 3D scene: a WebGL2 renderer in Rust, compiled to WebAssembly.
-- `assets/` holds the styles, fonts and page script, plus the built renderer (`hall.js`, `hall_bg.wasm`).
+- `drawing/` is the 3D building: a WebGL2 renderer in Rust, compiled to WebAssembly. The furniture of each floor is in `drawing/src/building.rs`.
+- `assets/` holds the styles, fonts and page script, plus the built renderer (`drawing.js`, `drawing_bg.wasm`).
 - `index.html` and the `about`, `projects`, `work` and `blog` folders are built files. Edit `src/pages.rs` instead.
 
 ## Building
@@ -15,7 +15,7 @@ The portfolio site of Anudeep Rao, live at <https://anudeep512.github.io/portfol
     tools/build.sh
     python3 -m http.server 8000   # then open http://localhost:8000
 
-`cargo test --workspace` checks the pages and the scene's geometry.
+`cargo test --workspace` checks the pages and the building's geometry.
 
 ## Hosting
 
@@ -41,4 +41,4 @@ Records are from [GitHub's custom domain guide](https://docs.github.com/en/pages
 
 ## Fonts
 
-IM Fell Great Primer and EB Garamond, both under the SIL Open Font License (`assets/fonts-licence.txt`).
+Instrument Sans for text, and a renamed subset of Routed Gothic for lettering, both under the SIL Open Font License (`assets/fonts-licence.txt`).

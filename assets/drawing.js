@@ -1,55 +1,108 @@
-export class Hall {
+export class Drawing {
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
         this.__wbg_ptr = 0;
-        HallFinalization.unregister(this);
+        DrawingFinalization.unregister(this);
         return ptr;
     }
     free() {
         const ptr = this.__destroy_into_raw();
-        wasm.__wbg_hall_free(ptr, 0);
+        wasm.__wbg_drawing_free(ptr, 0);
     }
     /**
-     * @returns {boolean}
+     * The section whose floor is at this point of the canvas (0 to 1 each way), or nothing.
+     * @param {number} x
+     * @param {number} y
+     * @returns {string}
      */
-    arrived() {
-        const ret = wasm.hall_arrived(this.__wbg_ptr);
-        return ret !== 0;
+    at(x, y) {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.drawing_at(this.__wbg_ptr, x, y);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
     }
     /**
      * @param {number} time
      */
     draw(time) {
-        wasm.hall_draw(this.__wbg_ptr, time);
+        wasm.drawing_draw(this.__wbg_ptr, time);
     }
     /**
-     * Start walking to a section. With `cut`, arrive at once.
+     * Move to a section. With `cut`, arrive at once.
      * @param {string} section
+     * @param {number} x
+     * @param {number} y
+     * @param {number} w
+     * @param {number} h
      * @param {boolean} cut
      */
-    go(section, cut) {
-        const val2 = +cut;
+    go(section, x, y, w, h, cut) {
+        const val2 = +x;
+        const val3 = +y;
+        const val4 = +w;
+        const val5 = +h;
+        const val6 = +cut;
         const ptr0 = passStringToWasm0(section, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        wasm.hall_go(this.__wbg_ptr, ptr0, len0, val2);
+        wasm.drawing_go(this.__wbg_ptr, ptr0, len0, val2, val3, val4, val5, val6);
     }
     /**
-     * @param {HTMLCanvasElement} canvas
+     * Mark one floor, or none for any other name.
      * @param {string} section
      */
-    constructor(canvas, section) {
+    mark(section) {
         const ptr0 = passStringToWasm0(section, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.hall_new(canvas, ptr0, len0);
+        wasm.drawing_mark(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
+     * Starts with the building closed, unless `cut`. The four numbers are the frame to fit it in.
+     * @param {HTMLCanvasElement} canvas
+     * @param {string} section
+     * @param {number} x
+     * @param {number} y
+     * @param {number} w
+     * @param {number} h
+     * @param {boolean} cut
+     */
+    constructor(canvas, section, x, y, w, h, cut) {
+        const val2 = +x;
+        const val3 = +y;
+        const val4 = +w;
+        const val5 = +h;
+        const val6 = +cut;
+        const ptr0 = passStringToWasm0(section, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.drawing_new(canvas, ptr0, len0, val2, val3, val4, val5, val6);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
         this.__wbg_ptr = ret[0];
-        HallFinalization.register(this, this.__wbg_ptr, this);
+        DrawingFinalization.register(this, this.__wbg_ptr, this);
         return this;
     }
+    /**
+     * @returns {boolean}
+     */
+    settled() {
+        const ret = wasm.drawing_settled(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * Turn the building a little, from -1 to 1.
+     * @param {number} to
+     */
+    turn(to) {
+        wasm.drawing_turn(this.__wbg_ptr, to);
+    }
 }
-if (Symbol.dispose) Hall.prototype[Symbol.dispose] = Hall.prototype.free;
+if (Symbol.dispose) Drawing.prototype[Symbol.dispose] = Drawing.prototype.free;
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
@@ -59,9 +112,6 @@ function __wbg_get_imports() {
         },
         __wbg___wbindgen_throw_a69a1cfc42edeaa0: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
-        },
-        __wbg_activeTexture_5a374be44c2d9f31: function(arg0, arg1) {
-            arg0.activeTexture(arg1 >>> 0);
         },
         __wbg_attachShader_d664ca32e5767d3b: function(arg0, arg1, arg2) {
             arg0.attachShader(arg1, arg2);
@@ -78,11 +128,11 @@ function __wbg_get_imports() {
         __wbg_bindVertexArray_b2c1ec1266e95520: function(arg0, arg1) {
             arg0.bindVertexArray(arg1);
         },
-        __wbg_blendFunc_28c8e92fbdf0e4d6: function(arg0, arg1, arg2) {
-            arg0.blendFunc(arg1 >>> 0, arg2 >>> 0);
-        },
         __wbg_bufferData_95ae6348af061a5e: function(arg0, arg1, arg2, arg3, arg4) {
             arg0.bufferData(arg1 >>> 0, getArrayU8FromWasm0(arg2, arg3), arg4 >>> 0);
+        },
+        __wbg_clearColor_98ebc50da9d5085b: function(arg0, arg1, arg2, arg3, arg4) {
+            arg0.clearColor(arg1, arg2, arg3, arg4);
         },
         __wbg_clear_f2750d092fda23e3: function(arg0, arg1) {
             arg0.clear(arg1 >>> 0);
@@ -114,20 +164,11 @@ function __wbg_get_imports() {
             const ret = arg0.createVertexArray();
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_depthFunc_ec60a944eb0175ac: function(arg0, arg1) {
-            arg0.depthFunc(arg1 >>> 0);
-        },
-        __wbg_depthMask_5abd7cab95855689: function(arg0, arg1) {
-            arg0.depthMask(arg1 !== 0);
-        },
         __wbg_disable_cb3792586052c86d: function(arg0, arg1) {
             arg0.disable(arg1 >>> 0);
         },
-        __wbg_drawArrays_a84b9461c60b5d98: function(arg0, arg1, arg2, arg3) {
-            arg0.drawArrays(arg1 >>> 0, arg2, arg3);
-        },
-        __wbg_drawElements_3d9c731423642bae: function(arg0, arg1, arg2, arg3, arg4) {
-            arg0.drawElements(arg1 >>> 0, arg2, arg3 >>> 0, arg4);
+        __wbg_drawArraysInstanced_2eb432f6670e06cf: function(arg0, arg1, arg2, arg3, arg4) {
+            arg0.drawArraysInstanced(arg1 >>> 0, arg2, arg3, arg4);
         },
         __wbg_enableVertexAttribArray_e34bae2097ed397a: function(arg0, arg1) {
             arg0.enableVertexAttribArray(arg1 >>> 0);
@@ -138,11 +179,8 @@ function __wbg_get_imports() {
         __wbg_framebufferTexture2D_e77f17c26e1b0e4f: function(arg0, arg1, arg2, arg3, arg4, arg5) {
             arg0.framebufferTexture2D(arg1 >>> 0, arg2 >>> 0, arg3 >>> 0, arg4, arg5);
         },
-        __wbg_generateMipmap_bf2db6542b36dd22: function(arg0, arg1) {
-            arg0.generateMipmap(arg1 >>> 0);
-        },
-        __wbg_getContext_4ffd840f262be757: function() { return handleError(function (arg0, arg1, arg2) {
-            const ret = arg0.getContext(getStringFromWasm0(arg1, arg2));
+        __wbg_getContext_b61524f06960a3e2: function() { return handleError(function (arg0, arg1, arg2, arg3) {
+            const ret = arg0.getContext(getStringFromWasm0(arg1, arg2), arg3);
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         }, arguments); },
         __wbg_getProgramInfoLog_5f225b8988511b37: function(arg0, arg1, arg2) {
@@ -188,12 +226,22 @@ function __wbg_get_imports() {
         __wbg_linkProgram_baec66a5bb081107: function(arg0, arg1) {
             arg0.linkProgram(arg1);
         },
+        __wbg_new_6c8302ee24a11b7b: function() {
+            const ret = new Object();
+            return ret;
+        },
+        __wbg_polygonOffset_dc8f33b7653ea718: function(arg0, arg1, arg2) {
+            arg0.polygonOffset(arg1, arg2);
+        },
+        __wbg_set_alpha_cf1de56bff1601b2: function(arg0, arg1) {
+            arg0.alpha = arg1 !== 0;
+        },
+        __wbg_set_antialias_1f60952c736c9015: function(arg0, arg1) {
+            arg0.antialias = arg1 !== 0;
+        },
         __wbg_shaderSource_c022bd58fe9e4a53: function(arg0, arg1, arg2, arg3) {
             arg0.shaderSource(arg1, getStringFromWasm0(arg2, arg3));
         },
-        __wbg_texImage2D_5e577e40828cb82f: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10) {
-            arg0.texImage2D(arg1 >>> 0, arg2, arg3, arg4, arg5, arg6, arg7 >>> 0, arg8 >>> 0, arg9 === 0 ? undefined : getArrayU8FromWasm0(arg9, arg10));
-        }, arguments); },
         __wbg_texParameteri_bd714bc882f610bd: function(arg0, arg1, arg2, arg3) {
             arg0.texParameteri(arg1 >>> 0, arg2 >>> 0, arg3);
         },
@@ -202,6 +250,9 @@ function __wbg_get_imports() {
         },
         __wbg_uniform1f_818a0bc19210ac99: function(arg0, arg1, arg2) {
             arg0.uniform1f(arg1, arg2);
+        },
+        __wbg_uniform1fv_54503cfe49c964c2: function(arg0, arg1, arg2, arg3) {
+            arg0.uniform1fv(arg1, getArrayF32FromWasm0(arg2, arg3));
         },
         __wbg_uniform1i_a7a2db6fcaf4dbca: function(arg0, arg1, arg2) {
             arg0.uniform1i(arg1, arg2);
@@ -217,6 +268,9 @@ function __wbg_get_imports() {
         },
         __wbg_useProgram_dc2cd4f3e981b320: function(arg0, arg1) {
             arg0.useProgram(arg1);
+        },
+        __wbg_vertexAttribDivisor_bf540c41e2fb6182: function(arg0, arg1, arg2) {
+            arg0.vertexAttribDivisor(arg1 >>> 0, arg2 >>> 0);
         },
         __wbg_vertexAttribPointer_5d0ba29af798f64f: function(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
             arg0.vertexAttribPointer(arg1 >>> 0, arg2, arg3 >>> 0, arg4 !== 0, arg5, arg6);
@@ -244,13 +298,13 @@ function __wbg_get_imports() {
     };
     return {
         __proto__: null,
-        "./hall_bg.js": import0,
+        "./drawing_bg.js": import0,
     };
 }
 
-const HallFinalization = (typeof FinalizationRegistry === 'undefined')
+const DrawingFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_hall_free(ptr, 1));
+    : new FinalizationRegistry(ptr => wasm.__wbg_drawing_free(ptr, 1));
 
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
@@ -491,7 +545,7 @@ async function __wbg_init_once(module_or_path) {
     }
 
     if (module_or_path === undefined) {
-        module_or_path = new URL('hall_bg.wasm', import.meta.url);
+        module_or_path = new URL('drawing_bg.wasm', import.meta.url);
     }
     const imports = __wbg_get_imports();
 
