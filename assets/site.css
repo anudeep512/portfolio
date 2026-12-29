@@ -35,8 +35,8 @@ li + li { margin-top: .7rem }
 
 /* Every drawing sits on a sheet with its number and title above it and a live reading below. */
 figure { background: var(--sheet); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; contain: content }
-figcaption, .panel { display: flex; justify-content: space-between; gap: .3rem 1.5rem; padding: .7rem 1rem; line-height: 1.35; color: var(--quiet) }
-figcaption span:last-child, output { color: var(--ink) }
+.panel { display: flex; justify-content: space-between; gap: .3rem 1.5rem; padding: .7rem 1rem; line-height: 1.35; color: var(--quiet) }
+output { color: var(--ink) }
 .panel { margin-top: auto; border-top: 1px solid var(--rule); font-size: .85rem }
 output { text-align: right; font-variant-numeric: tabular-nums; min-width: 12em }
 .draw { position: relative; padding: 0 .5rem; user-select: none; -webkit-user-select: none }

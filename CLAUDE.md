@@ -81,7 +81,7 @@ The owner chose these. Don't undo one without asking.
 - The clock shows Bengaluru time and how far it is from the visitor's own clock.
 - Home scrolls. Squeezing it into one screen was tried and rejected.
 
-**Projects:** words on the left, a working drawing on the right. The title links to the repository.
+**Projects:** words on the left, a working drawing on the right. The title links to the repository. Under each drawing there's a hint and a live reading. The strip above it, with a figure number and a title, was removed: don't bring it back.
 
 **Work:** logo, employer and role, dates at the right, plain bullet points, then the tools as icons with names. The points were once in boxes and looked cluttered.
 
@@ -102,7 +102,7 @@ The owner chose these. Don't undo one without asking.
 
 ## How the drawings use Anatomy
 
-Anatomy is an agent skill with a small drawing kit that has no dependencies. Its idea: explain a concept by inventing an object whose working *is* the concept. We follow that idea and its card (figure number, title, hint, live reading), and we use its kit for the geometry. The moving parts, the colours and the machines are ours.
+Anatomy is an agent skill with a small drawing kit that has no dependencies. Its idea: explain a concept by inventing an object whose working *is* the concept. We follow that idea and part of its card (hint and live reading), and we use its kit for the geometry. The moving parts, the colours and the machines are ours.
 
 `figures/kit/` holds 3 of its files, unchanged: `iso-kit.mjs` (projection, solids, lines, text on faces), `lathe.mjs` (round parts) and `tube.mjs` (pipes). Keep its `LICENSE`. Put changes in `bench.mjs` instead, so the kit can be updated by copying the files again.
 
@@ -110,7 +110,7 @@ The way from idea to page:
 
 1. `figures/figures.mjs`: a function builds the object from solid parts on a `Bench` and returns `{ b, label }`. The label describes the picture for screen readers.
 2. `figures/build.mjs` writes it to `figures/out/<name>.svg`, and writes the data shared with the browser to `assets/data.js`.
-3. `figure!` in `src/pages.rs` puts that SVG in the page with its number, title, hint and first reading.
+3. `figure!` in `src/pages.rs` puts that SVG in the page with its hint and first reading.
 4. `assets/figures.js` finds the card by `data-fig="<name>"` and moves its parts.
 
 ### Coordinates
@@ -150,7 +150,7 @@ What a reading says must come from what the drawing really does. Never show a ma
 
 1. Read the project's repository first. Pick the one idea that makes it interesting, and an object that works that way.
 2. Write the function in `figures.mjs` and add its name to the list in `build.mjs`.
-3. Add the `project(...)` block with `figure!` in `src/pages.rs`. Figures are numbered in page order.
+3. Add the `project(...)` block with `figure!` in `src/pages.rs`.
 4. Add its movement to `setups` in `figures.js`. This is required: every card on a page needs an entry.
 5. Build, zoom in on the joints in both colour modes, and add its controls to `tools/check.mjs`.
 
