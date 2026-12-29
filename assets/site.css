@@ -1,71 +1,97 @@
-@font-face { font-family: Fell; src: url(fell.woff2) format("woff2"); font-display: swap }
-@font-face { font-family: Garamond; src: url(garamond.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Lettering; src: url(lettering.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Instrument; src: url(instrument.woff2) format("woff2"); font-weight: 400 700; font-display: swap }
 
-:root { --night: 11 12 12; --bone: #e9e1cf; --text: #d8d0bf; --quiet: #b9b09d; --fire: 214 128 52 }
+:root { --paper: #f3f4f3; --ink: #1f2126; --text: #35383e; --quiet: #5d6168; --rule: #b9bdbf; --red: #c42c13; --edge: 1.25rem }
 * { box-sizing: border-box; margin: 0 }
-html { background: rgb(var(--night)); color: var(--text); font: 1.25rem/1.55 Garamond, Georgia, serif }
-a { color: inherit; text-underline-offset: .2em; text-decoration-color: rgb(var(--fire)) }
-a:focus-visible { outline: 2px solid rgb(var(--fire)); outline-offset: 3px }
+html { background: var(--paper); color: var(--text); font: clamp(1.0625rem, .75rem + .35vw, 1.5rem)/1.6 Instrument, system-ui, sans-serif }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: var(--red) }
+a:hover { color: var(--red) }
+a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px }
+h1, h2, .name, nav { font-family: Lettering, Instrument, sans-serif; font-weight: 400; color: var(--ink); line-height: 1.1 }
 
-#hall { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s }
-#hall.lit { opacity: 1 }
+#drawing { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .3s }
+#drawing.drawn { opacity: 1 }
 
-#page { position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; padding: 9vh 7vw 6rem;
-  display: grid; grid-template: auto 1fr / 13rem minmax(0, 27rem); gap: 7vh 4rem }
-/* A shade between the hall and the words. */
-#page::before { content: ""; position: fixed; inset: 0; z-index: -1;
-  background: linear-gradient(90deg, rgb(var(--night) / .9), rgb(var(--night) / .84) 50%, transparent 72%) }
-#page[data-section=home]::before { background: linear-gradient(90deg, rgb(var(--night) / .88), rgb(var(--night) / .6) 26%, transparent 52%) }
+/* The page is laid out like a drawing sheet: a border line, a column for names, the drawing at the right. */
+#page { position: relative; min-height: 100vh; min-height: 100svh; padding: 0 var(--edge);
+  display: grid; grid-template: auto 1fr / 13.5rem minmax(0, 29rem) minmax(0, 1fr) }
+#page::before { content: ""; position: fixed; inset: var(--edge); border: 1px solid var(--ink); pointer-events: none; z-index: 2 }
+/* Text scrolling past the border line is hidden, so the margin of the sheet stays empty. */
+#page::after { content: ""; position: fixed; inset: 0; border: var(--edge) solid var(--paper); pointer-events: none; z-index: 1 }
 
-header { grid-column: 1 / -1 }
-.name, h1, h2 { font-family: Fell, Georgia, serif; font-weight: 400; line-height: 1.05; color: var(--bone) }
-.name { font-size: clamp(2.75rem, 5vw, 4.25rem) }
+header { grid-area: 1 / 1; padding: 3.5rem 1.75rem 0; position: sticky; top: 0 }
+.name { font-size: 1.6rem }
 .name a { text-decoration: none }
-[data-section]:not([data-section=home]) .name { font-size: 2rem }
 .to-menu { display: none }
 
-nav { position: sticky; top: 9vh; align-self: start; margin-left: -1.1rem }
-nav a { display: block; padding: .8rem 1.1rem; font-size: 1.55rem; line-height: 1; color: var(--quiet); text-decoration: none }
-nav a:hover, nav a:focus-visible { color: #fff4dc; background: linear-gradient(90deg, rgb(var(--fire) / .2), transparent) }
-nav a[aria-current] { color: #fff4dc; background: linear-gradient(90deg, rgb(var(--fire) / .42), rgb(var(--fire) / .12) 60%, transparent) }
+nav { grid-area: 2 / 1; position: sticky; top: 7.5rem; align-self: start; padding-top: 2.25rem }
+nav a { display: block; padding: .62rem 1.75rem; font-size: 1.3rem; text-decoration: none; position: relative }
+nav a[aria-current] { color: var(--red) }
+/* A cut-line marker beside the open section. */
+nav a[aria-current]::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.15rem; height: 2px; background: currentColor }
 
-main h1 { font-size: 2.75rem; margin: .1rem 0 1.5rem }
-main h2 { font-size: 1.7rem; margin: 0 0 .6rem }
-main p + p { margin-top: 1rem }
-main p + h2, main dl + h2, main section + section { margin-top: 2.5rem }
-main .facts { color: var(--quiet); margin: -.35rem 0 .7rem }
+main { grid-area: 1 / 2 / 3 / 3; padding: 3.3rem 2.5rem 6rem; border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); background: var(--paper) }
+main h1 { font-size: 2.6rem; margin-bottom: 1.75rem }
+main h2 { font-size: 1.5rem; margin-bottom: .5rem }
+main p + p { margin-top: .9rem }
+main p + h2, main dl + h2 { margin-top: 2.5rem }
+main section + section { margin-top: 2.25rem; padding-top: 2.25rem; border-top: 1px solid var(--rule) }
+main .facts { color: var(--quiet); margin: -.15rem 0 .8rem }
 main .facts + p { margin-top: 0 }
 main ul { list-style: none; padding: 0 }
 main li + li { margin-top: .6rem }
 main dt { color: var(--quiet) }
-main dd { margin: 0 0 .6rem }
+main dd { margin: 0 0 .7rem; color: var(--ink) }
 
-.hint { position: fixed; left: 7vw; bottom: 4vh; font-size: 1.05rem; color: var(--quiet); display: none }
-.hint kbd { font: inherit; color: var(--bone); margin-left: 1rem }
-.hint kbd:first-child { margin-left: 0 }
-.keys .hint { display: block }
+figure { grid-area: 1 / 3 / 3 / 4; position: sticky; top: 0; height: 100vh; height: 100svh; padding: 3rem 1.5rem 2.75rem; display: flex; flex-direction: column }
+#frame { flex: 1; min-height: 0 }
+figcaption { max-width: 30rem; margin: 0 auto; padding-top: 1rem; font-size: .95rem; line-height: 1.5; color: var(--quiet); text-align: center; text-wrap: balance }
 
-@media (max-width: 56rem), (max-aspect-ratio: 1) {
-  #page, #page[data-section=home] { display: flex; flex-direction: column; gap: 0; padding: 1.25rem 1.5rem 2rem }
-  #page::before { background: none }
-  header { display: flex; justify-content: space-between; align-items: baseline }
-  [data-section]:not([data-section=home]) .name { font-size: 1.6rem }
-  .to-menu { display: block; padding: .5rem; margin: -.5rem; text-decoration: none; color: var(--bone) }
-  main { margin: 44vh -1.5rem 0; margin-top: 44svh; padding: 5rem 1.5rem 3rem; flex: 1;
-    background: linear-gradient(transparent, rgb(var(--night)) 5rem) }
-  nav { position: static; align-self: stretch; order: 1; margin: 0 -1.5rem -2rem; padding: 0 .4rem 2rem; background: rgb(var(--night)) }
+#page[data-section=home] { grid-template-columns: 13.5rem minmax(0, 22rem) minmax(0, 1fr) }
+[data-section=home] header { grid-column: 1 / 3; position: static; padding: 13vh 1.75rem 0 clamp(1.75rem, 5vw, 5rem) }
+[data-section=home] .name { white-space: nowrap; font-size: clamp(3rem, 5.6vw, 5.25rem); line-height: 1; letter-spacing: -.01em }
+.intro { text-wrap: balance; max-width: 25rem; margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.5 }
+[data-section=home] nav { grid-column: 1 / 3; position: static; padding-top: 6vh }
+[data-section=home] nav a { padding-left: clamp(1.75rem, 5vw, 5rem); font-size: 1.6rem; width: max-content; padding-right: 2rem }
+[data-section=home] nav a[aria-current]::before { width: clamp(1.1rem, 3.6vw, 3.9rem) }
+.over #page { cursor: pointer }
+@media (min-height: 44rem) and (min-width: 68.01rem) and (min-aspect-ratio: 1) {
+  /* With room to spare, the note moves under the menu and the building takes the full height. */
+  [data-section=home] figure { position: static; padding-bottom: 3rem }
+  [data-section=home] figcaption { position: absolute; left: calc(var(--edge) + clamp(1.75rem, 5vw, 5rem)); bottom: 3.25rem; max-width: 24rem; margin: 0; text-align: left }
+}
+nav a.under { color: var(--red) }
 
-  #page[data-section=home] { justify-content: flex-end }
-  #page[data-section=home]::before { background: linear-gradient(0deg, rgb(var(--night) / .96), rgb(var(--night) / .85) 45%, transparent 66%) }
+@media (max-width: 68rem), (max-aspect-ratio: 1) {
+  :root { --edge: .6rem }
+  #page { display: flex; flex-direction: column }
+  header, [data-section=home] header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 1.5rem 1.15rem 0; position: static }
+  .name { font-size: 1.35rem }
+  .to-menu { display: block; padding: .5rem; margin: -.5rem; font-family: Lettering, sans-serif; font-size: 1.15rem; text-decoration: none; color: var(--ink) }
+  figure { position: static; height: 48vh; height: 48svh; padding: .5rem .75rem .9rem }
+  figcaption { font-size: .9rem; line-height: 1.4; padding: .5rem .4rem 0 }
+  main { position: relative; border: 0; border-top: 1px solid var(--ink); margin: 0 1px; padding: 2rem 1.15rem 3rem; flex: 1 }
+  nav, [data-section=home] nav { position: relative; top: 0; align-self: stretch; order: 1; margin: 0 1px; padding: .8rem 0 1.6rem; background: var(--paper); border-top: 1px solid var(--ink) }
+  nav a, [data-section=home] nav a { padding: .7rem 1.15rem; width: auto; font-size: 1.35rem }
+  [data-section=home] nav a[aria-current]::before, nav a[aria-current]::before { width: .75rem }
+
   [data-section=home] .to-menu { display: none }
-  [data-section=home] nav { background: none; margin-top: 1rem }
-  .keys .hint { display: none }
+  [data-section=home] .name { font-size: 2.6rem }
+  .intro { grid-column: 1; margin-top: .6rem; font-size: 1.05rem; line-height: 1.45 }
+  [data-section=home] figure { flex: 1; height: auto; min-height: 17rem }
+  [data-section=home] nav { display: grid; grid-template-columns: 1fr 1fr; padding: .4rem 0 .9rem }
+  [data-section=home] nav a { padding-block: .55rem; font-size: 1.25rem }
+  [data-section=home] nav a[aria-current] { grid-column: 1 / 3 }
 }
-/* Phones held sideways are too short for the large spacing. */
-@media (max-height: 30rem) and (min-aspect-ratio: 1) {
-  #page[data-section=home] { justify-content: flex-start; padding-top: 1.25rem }
-  #page[data-section=home]::before { background: linear-gradient(90deg, rgb(var(--night) / .88), transparent 60%) }
-  [data-section=home] .name { font-size: 2.25rem }
-  nav a { padding-block: .55rem; font-size: 1.35rem }
+/* Small screens that are wider than tall: words on the left, drawing on the right. */
+@media (max-width: 68rem) and (min-aspect-ratio: 1) {
+  #page[data-section=home] { display: grid; grid-template: auto 1fr / 45% 1fr }
+  [data-section=home] header, [data-section=home] nav { grid-column: 1 }
+  [data-section=home] .intro { font-size: .95rem }
+  [data-section=home] figure { grid-area: 1 / 2 / 3 / 3; height: 100svh; min-height: 0 }
+  [data-section=home] nav { border: 0; background: none; align-self: end }
+  [data-section=home] figcaption { display: none }
+  figure { height: 80svh }
 }
-@media (prefers-reduced-motion: reduce) { #hall { transition: none } }
+@media (prefers-reduced-motion: reduce) { #drawing { transition: none } }
+@media (max-height: 40rem) and (max-aspect-ratio: 1) { [data-section=home] figcaption { display: none } [data-section=home] figure { min-height: 12rem } }
