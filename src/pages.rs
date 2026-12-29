@@ -175,7 +175,28 @@ fn blog() -> impl IntoView {
     view! { <h1>"Blog"</h1><p class="lead">"No posts yet."</p> }
 }
 
-pub fn html(page: &Page) -> String {
+/// Runs before the first paint, so a saved light mode never flashes dark. Dark is the default.
+const THEME: &str = r##"const root = document.documentElement;
+function theme(name) {
+  root.dataset.theme = name;
+  document.querySelector("meta[name=theme-color]").content = name === "light" ? "#f3f4f3" : "#0e0f11";
+  const button = document.querySelector(".theme");
+  if (button) button.ariaLabel = button.title = name === "light" ? "Switch to dark mode" : "Switch to light mode";
+}
+let saved;
+try { saved = localStorage.theme } catch {}
+theme(saved === "light" ? "light" : "dark");
+addEventListener("DOMContentLoaded", () => {
+  theme(root.dataset.theme);
+  document.querySelector(".theme").addEventListener("click", () => {
+    theme(root.dataset.theme === "light" ? "dark" : "light");
+    try { localStorage.theme = root.dataset.theme } catch {}
+  });
+});
+addEventListener("storage", e => { if (e.key === "theme") theme(e.newValue === "light" ? "light" : "dark") });"##;
+
+/// `version` changes whenever a style or script does, so a browser never mixes a new page with old files.
+pub fn html(page: &Page, version: &str) -> String {
     let root = root(page);
     let home_page = page.path.is_empty();
     let title = if home_page { "Anudeep Rao".to_string() } else { format!("{}, Anudeep Rao", page.name) };
@@ -198,18 +219,23 @@ pub fn html(page: &Page) -> String {
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <title>{title}</title>
                 <meta name="description" content=page.about/>
-                <meta name="theme-color" content="#f3f4f3"/>
+                <meta name="theme-color" content="#0e0f11"/>
+                <script inner_html=THEME></script>
                 <link rel="icon" href=format!("{root}assets/icon.svg")/>
                 <link rel="preload" href=format!("{root}assets/jetbrains-mono.woff2") r#as="font" r#type="font/woff2" crossorigin="anonymous"/>
-                <link rel="stylesheet" href=format!("{root}assets/site.css")/>
+                <link rel="stylesheet" href=format!("{root}assets/site.css?v={version}")/>
                 {drawn.then(|| view! {
-                    <link rel="stylesheet" href=format!("{root}assets/figures.css")/>
-                    <script r#type="module" src=format!("{root}assets/figures.js")></script>
+                    <link rel="stylesheet" href=format!("{root}assets/figures.css?v={version}")/>
+                    <script r#type="module" src=format!("{root}assets/figures.js?v={version}")></script>
                 })}
             </head>
             <body>
                 <header>
                     <nav aria-label="Sections">{links}</nav>
+                    <button r#type="button" class="theme" aria-label="Switch to light mode">
+                        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+                        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5a8.7 8.7 0 1 0 10.7 10.7z"/></svg>
+                    </button>
                 </header>
                 <main>{content}</main>
             </body>
