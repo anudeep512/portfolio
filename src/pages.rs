@@ -26,7 +26,7 @@ const IITH_HOME: &str = r#"<img src="./assets/iit-hyderabad.webp" width="192" he
 const IITH: &str = r#"<img src="../assets/iit-hyderabad.webp" width="192" height="176" alt="">"#;
 
 /// The logo of an employer or school, its name, and the dates on the right.
-fn place(logo: &'static str, name: &'static str, role: &'static str, dates: &'static str, more: &'static str) -> impl IntoView {
+fn place(logo: &'static str, name: &'static str, role: impl IntoView, dates: &'static str, more: &'static str) -> impl IntoView {
     view! {
         <div class="place">
             <span class="logo" inner_html=logo></span>
@@ -76,9 +76,10 @@ fn home() -> impl IntoView {
         <section class="split">
             <h2>"About"</h2>
             <div>
-                <p>"At IIT Hyderabad I was a teaching assistant for Introduction to Programming, and I spent a semester making graph search run in parallel."</p>
-                <p>"I got All India Rank 437 in JEE Advanced and 689 in KVPY, both in 2021."</p>
-                <p>"In my free time I mostly play video games."</p>
+                <p>"Data Engineer at Goldman Sachs with a B.Tech in Computer Science from IIT Hyderabad, designing and building high-throughput real-time and large-scale analytics pipelines with Java, Python, Apache Flink, Apache Kafka, Snowflake and SingleStore."</p>
+                <p>"Built Kafka streaming pipelines and a Python framework for analytics. Foundation in NLP, deep learning and parallel programming."</p>
+                <p>"At IIT Hyderabad I was a teaching assistant for Introduction to Programming. I got All India Rank 437 in JEE Advanced and 689 in KVPY, both in 2021."</p>
+                <p>"Diving deep into topics that I like. In my free time I mostly play video games."</p>
             </div>
         </section>
         <section class="split">
@@ -142,17 +143,6 @@ fn projects() -> impl IntoView {
             <p>"Checking a finished sudoku means 27 separate questions: 9 rows, 9 columns and 9 boxes. None of them depends on another, so threads can share them out."</p>
             <p>"I wrote it twice, once with Pthreads and once with OpenMP, and timed both. OpenMP did better in my tests."</p>
         }, figure!(6, "sudoku", "27 checks, shared out", "Press a number to break the board", "27 checks to do"))}
-        {project(link("https://github.com/anudeep512/Querer", "Querer"), "Team project, PostgreSQL", view! {
-            <p>"A question and answer site, like a small Stack Overflow. My part was the database: the schema, the functions and the triggers."</p>
-            <p>"The triggers do the bookkeeping. When a comment is added, the database raises that user's comment count by itself, so the app never has to remember to do it."</p>
-        }, figure!(7, "querer", "Seven tables and a trigger", "Press the red button to post a comment", "Waiting for a comment"))}
-        <section class="split">
-            <h2>{link("https://github.com/anudeep512/portfolio", "This site")}</h2>
-            <div>
-                <p>"The pages are written by a Rust program using Leptos, and they arrive as plain HTML. The drawings are made with "
-                {link("https://github.com/wheresryan22/anatomy", "Anatomy")} ", an open-source kit for this kind of line drawing. Each one only moves when it has something to do."</p>
-            </div>
-        </section>
     }
 }
 
@@ -197,7 +187,7 @@ fn work() -> impl IntoView {
         <h1>"Work"</h1>
         {job(place(GOLDMAN, "Goldman Sachs", "Data Engineer", "July 2025 to now", "Bengaluru, India"), true, "Java, Python, SQL, Kafka, Flink, Avro, SingleStore, Snowflake, Vert.x, React", DATA_ENGINEER, ())}
         {job(place(GOLDMAN, "Goldman Sachs", "ML Intern", "May to July 2024", "Bengaluru, India"), false, "Python, Rasa, spaCy, React", ML_INTERN, ())}
-        {job(place(IITH, "IIT Hyderabad", "Undergraduate research with Dr. Sathya Peri", "August to December 2023", "Hyderabad, India"), false, "C++, multithreading, atomics", RESEARCH, view! {
+        {job(place(IITH, "IIT Hyderabad", view! { "Undergraduate research with " {link("https://people.iith.ac.in/sathya_p/", "Dr. Sathya Peri")} }, "August to December 2023", "Hyderabad, India"), false, "C++, multithreading, atomics", RESEARCH, view! {
             <p class="more">{link("https://github.com/anudeep512/NSW-Parallelisation", "Code, report and poster")}</p>
             {figure!(1, "search", "Four searches at once", "Press anywhere on the board to move the flag", "4 threads ready")}
         })}
