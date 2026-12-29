@@ -25,7 +25,7 @@ GitHub Pages serves the root of `main` with no build step. So:
 - **The built files are committed.** `index.html`, `projects/`, `work/`, `blog/`, `about/` and `assets/data.js` are written by the build. Never edit them by hand.
 - **Merging to `main` changes the live site** in under a minute. Work on a branch and open a pull request.
 - The site lives under `/portfolio/`, so every address must be relative (`./` from Home, `../` from the other pages).
-- Styles and scripts carry `?v=<fingerprint>`, set in `src/main.rs`. It changes with the files, so a browser never mixes a new page with old styles. An edit that skips the build keeps the old fingerprint.
+- Styles, scripts and the tab icon carry `?v=<fingerprint>`, set in `src/main.rs`. It changes with the files, so a browser never mixes a new page with old styles. An edit that skips the build keeps the old fingerprint.
 - Pages lets browsers keep a page for 10 minutes. If a change seems to be missing, do a hard refresh first.
 
 ## Where things are
@@ -34,6 +34,7 @@ GitHub Pages serves the root of `main` with no build step. So:
 | --- | --- |
 | `src/pages.rs` | Every word on the site and the layout of each page |
 | `src/main.rs` | Writes the files, sets the fingerprint, holds the test |
+| `assets/icon.svg` | The browser tab icon |
 | `src/icons/` | Skill, employer and interface icons. Sources are in `LICENCE.txt` there |
 | `assets/site.css` | The look of the pages |
 | `assets/figures.css` | The colours of the drawings |
@@ -68,6 +69,8 @@ The owner chose these. Don't undo one without asking.
 - Dark is the default. The switch at the top right is remembered in `localStorage.theme`. An inline script in `<head>` sets the mode before the first paint, so there is no flash.
 - Dark values are in `:root` and `.iso-svg`, light values under `[data-theme=light]`. A new colour needs both.
 - In dark mode the drawings stay **light objects on a dark sheet**. Dark objects on a dark sheet were tried and looked flat.
+
+**Tab icon:** A and P sharing one stem, white on a red tile, picked by the owner from 12. It must stay readable at 16 pixels.
 
 **Header:** only the menu, centred, with the open page filled in red. No name or logo at the left.
 
