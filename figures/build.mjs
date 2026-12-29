@@ -3,9 +3,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import * as F from "./figures.mjs";
 const out = new URL("./out/", import.meta.url);
 mkdirSync(out, { recursive: true });
-for (const name of ["stream", "glasses", "diffusion", "photos", "concurrx", "riscv", "sudoku", "querer", "search"]) {
+for (const name of ["glasses", "diffusion", "photos", "concurrx", "riscv", "sudoku", "querer", "search"]) {
   const { b, label } = F[name]();
-  const svg = b.svg(label, name === "stream" ? "img" : "group");
+  const svg = b.svg(label);
   writeFileSync(new URL(`${name}.svg`, out), svg);
   console.log(name, (svg.length / 1024).toFixed(0) + " KB", (svg.match(/class="iso-solid/g) ?? []).length, "solids");
 }

@@ -21,7 +21,7 @@ fn link(href: &'static str, text: &'static str) -> impl IntoView { view! { <a hr
 
 /// A drawing from figures/out in its frame. assets/figures.js finds it by name and makes it work.
 macro_rules! figure {
-    ($number:literal, $name:literal, $title:literal, $hint:expr, $readout:literal) => {
+    ($number:literal, $name:literal, $title:literal, $hint:literal, $readout:literal) => {
         view! {
             <figure data-fig=$name>
                 <figcaption><span>"Fig "{$number}</span><span>{$title}</span></figcaption>
@@ -35,15 +35,9 @@ macro_rules! figure {
 fn home() -> impl IntoView {
     view! {
         <section class="hero">
-            <div>
-                <h1>"Anudeep Rao"</h1>
-                <p class="intro">"I'm a data engineer at Goldman Sachs in Bengaluru. I build streaming and large-scale analytics pipelines, mostly in Java and Python."</p>
-                <p class="find">{link("https://github.com/anudeep512", "GitHub")}{link("https://www.linkedin.com/in/anudeep-rao-perala", "LinkedIn")}</p>
-            </div>
-            {figure!(1, "stream", "A stream processor", view! { <button r#type="button" data-pause="">"Pause"</button> }, "Records in, records kept")}
-        </section>
-        <section class="how">
-            <p>"This is the kind of thing I work on. Records arrive on three lanes, the press adds a field to each one, the filter drops the ones nobody needs, and the rest go into storage."</p>
+            <h1>"Anudeep Rao"</h1>
+            <p class="intro">"I'm a data engineer at Goldman Sachs in Bengaluru. I build streaming and large-scale analytics pipelines, mostly in Java and Python."</p>
+            <p class="find">{link("https://github.com/anudeep512", "GitHub")}{link("https://www.linkedin.com/in/anudeep-rao-perala", "LinkedIn")}</p>
         </section>
         <section class="split">
             <h2>"About"</h2>
@@ -117,31 +111,63 @@ fn projects() -> impl IntoView {
     }
 }
 
-fn job(place: &'static str, facts: &'static str, text: impl IntoView) -> impl IntoView {
-    view! { <section class="split"><div><h2>{place}</h2><p class="facts">{facts}</p></div><div>{text}</div></section> }
+/// One thing I did: a short name, what it was, and the tools it took.
+type Point = (&'static str, &'static str, &'static [&'static str]);
+
+fn job(dates: &'static str, now: bool, place: &'static str, role: &'static str, points: &'static [Point], extra: impl IntoView) -> impl IntoView {
+    let points = points.iter().map(|(name, text, tools)| view! {
+        <li>
+            <h3>{*name}</h3>
+            <p>{*text}</p>
+            <ul class="tools" aria-label="Tools">{tools.iter().map(|t| view! { <li>{*t}</li> }).collect_view()}</ul>
+        </li>
+    }).collect_view();
+    view! {
+        <section class="job" class:now=now>
+            <p class="dates">{dates}</p>
+            <div>
+                <h2>{place}</h2>
+                <p class="facts">{role}</p>
+                {extra}
+                <ol class="points">{points}</ol>
+            </div>
+        </section>
+    }
 }
+
+const DATA_ENGINEER: &[Point] = &[
+    ("Event pipelines", "Built fault-tolerant Kafka pipelines that store high-volume event data for post-trade systems.", &["Java", "Kafka", "SingleStore"]),
+    ("Nested events into tables", "Stored nested Avro events as linked parent and child tables, with the table layout worked out from the Avro schema.", &["Flink", "Avro", "SingleStore"]),
+    ("Flink jobs from annotations", "Added generic types and declarative validation to a framework that turns annotated Java into Apache Flink jobs.", &["Java", "Flink", "Gradle"]),
+    ("Rebuilding full records", "Built a stateful pipeline that puts complete records back together from messages that only carry what changed.", &["Java", "Flink", "Kafka"]),
+    ("Rules from XML to Java", "Moved a set of XML enrichment rules to Java stream operators with AI assistance, in small reviewed batches.", &["Java", "Devin", "GitHub Copilot"]),
+    ("Fields from one SELECT", "Built a Python pipeline framework where a new derived field takes one SELECT statement. It can restart and refill past dates.", &["Python", "SQL", "Jinja2"]),
+    ("Graph work in Snowflake", "Moved a heavy daily graph computation from SingleStore to Snowflake, where it runs much faster.", &["Python", "Snowflake", "SQL"]),
+    ("APIs and interface", "Built REST APIs for searching and tracing analytics data, and the React interface that sits on them.", &["Java", "Vert.x", "React"]),
+];
+
+const ML_INTERN: &[Point] = &[
+    ("Questions into API calls", "Built a chat assistant that turns plain-English questions into data API calls with the right parameters.", &["Rasa", "spaCy"]),
+    ("One shared layer", "Every use case goes through one shared layer, described by a JSON file per API. Adding another is mostly configuration.", &["Rasa", "JSON"]),
+    ("Names and dates", "Compared fuzzy-matching methods and date-parsing libraries, then built custom extractors for both.", &["Python", "RapidFuzz"]),
+    ("Chat interface", "Built the chat window people type into, and wrote the design and handover documents.", &["React"]),
+];
+
+const RESEARCH: &[Point] = &[
+    ("Parallel search", "One search can stop too early at a pin that only looks closest, so several run at once from different starting points.", &["C++", "Multithreading"]),
+    ("Sharing out the work", "Wrote a static version and a dynamic one, where threads pick up the next starting point as they finish.", &["Atomics"]),
+    ("Result", "The parallel versions ran 1.7 to 2 times faster than the sequential one.", &["Benchmarks"]),
+];
 
 fn work() -> impl IntoView {
     view! {
         <h1>"Work"</h1>
-        {job("Goldman Sachs", "Data Engineer, Bengaluru. July 2025 to now", view! {
-            <ul>
-                <li>"Built Kafka pipelines that store high-volume event data for post-trade systems."</li>
-                <li>"Added generic types and declarative validation to a framework that turns annotated Java into Apache Flink jobs."</li>
-                <li>"Moved a set of XML enrichment rules to Java stream operators with AI assistance, in small reviewed batches."</li>
-                <li>"Built a Python pipeline framework where a new derived field takes one SELECT statement."</li>
-                <li>"Moved a heavy daily graph computation from SingleStore to Snowflake, where it runs much faster."</li>
-                <li>"Built REST APIs in Vert.x, and the React interface that sits on them."</li>
-            </ul>
+        {job("July 2025 to now", true, "Goldman Sachs", "Data Engineer, Bengaluru", DATA_ENGINEER, ())}
+        {job("May to July 2024", false, "Goldman Sachs", "ML Intern, Bengaluru", ML_INTERN, ())}
+        {job("August to December 2023", false, "IIT Hyderabad", "Undergraduate research with Dr. Sathya Peri", RESEARCH, view! {
+            <p class="about">"Finding the closest match in a big set of points is slow if you check them all. A Navigable Small World graph links each point to some of its neighbours, so a search can hop from pin to pin and always move closer. " {link("https://github.com/anudeep512/NSW-Parallelisation", "Code, report and poster")}</p>
+            {figure!(1, "search", "Four searches at once", "Press anywhere on the board to move the flag", "4 threads ready")}
         })}
-        {job("Goldman Sachs", "ML Intern, Bengaluru. May to July 2024", view! {
-            <p>"Built a chat assistant with Rasa and spaCy that turns plain-English questions into data API calls. Every use case goes through one shared layer, so adding another is mostly configuration."</p>
-        })}
-        {project("IIT Hyderabad", "Undergraduate research with Dr. Sathya Peri. August to December 2023", view! {
-            <p>"Finding the closest match in a big set of points is slow if you check them all. A Navigable Small World graph links each point to some of its neighbours, so a search can hop from pin to pin and always move closer."</p>
-            <p>"A single search can stop too early at a pin that only looks closest. Running several from different starting points helps, and I wrote versions that run them in parallel. They were 1.7 to 2 times faster than the sequential one."</p>
-            <p>{link("https://github.com/anudeep512/NSW-Parallelisation", "Code, report and poster")}</p>
-        }, figure!(1, "search", "Four searches at once", "Press anywhere on the board to move the flag", "4 threads ready"))}
     }
 }
 
@@ -163,7 +189,7 @@ pub fn html(page: &Page) -> String {
         "blog" => blog().into_any(),
         _ => home().into_any(),
     };
-    let drawn = page.path != "blog";
+    let drawn = matches!(page.path, "projects" | "work");
 
     let doc = view! {
         <html lang="en">
@@ -174,8 +200,7 @@ pub fn html(page: &Page) -> String {
                 <meta name="description" content=page.about/>
                 <meta name="theme-color" content="#f3f4f3"/>
                 <link rel="icon" href=format!("{root}assets/icon.svg")/>
-                <link rel="preload" href=format!("{root}assets/lettering.woff2") r#as="font" r#type="font/woff2" crossorigin="anonymous"/>
-                <link rel="preload" href=format!("{root}assets/instrument.woff2") r#as="font" r#type="font/woff2" crossorigin="anonymous"/>
+                <link rel="preload" href=format!("{root}assets/jetbrains-mono.woff2") r#as="font" r#type="font/woff2" crossorigin="anonymous"/>
                 <link rel="stylesheet" href=format!("{root}assets/site.css")/>
                 {drawn.then(|| view! {
                     <link rel="stylesheet" href=format!("{root}assets/figures.css")/>
@@ -184,7 +209,6 @@ pub fn html(page: &Page) -> String {
             </head>
             <body>
                 <header>
-                    <a class="name" href=root>"Anudeep Rao"</a>
                     <nav aria-label="Sections">{links}</nav>
                 </header>
                 <main>{content}</main>

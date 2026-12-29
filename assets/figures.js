@@ -31,7 +31,7 @@ class Machine {
   }
   say(text) { if (this.readout.textContent !== text) this.readout.textContent = text; }
   /** Runs step(seconds) every frame until it returns false. A new run replaces the old one. */
-  run(step, wanted) { this.step = step; this.clock = 0; if (still.matches && !wanted) { this.clock = 1e3; step(1e3); this.step = null; } else wake(); }
+  run(step) { this.step = step; this.clock = 0; if (still.matches) { this.clock = 1e3; step(1e3); this.step = null; } else wake(); }
   press(el, z = -3) { this.move(el, 0, 0, z); setTimeout(() => this.move(el, 0, 0, 0), 160); }
 }
 
@@ -42,65 +42,6 @@ function onPress(el, act) {
 }
 
 const setups = {
-  stream(m) {
-    const LANES = [-66, -20, 26], HEAD = -72, OUT = 32, END = 89, SPEED = 34, GAP = 1.5;
-    const feeds = LANES.map((_, n) => m.one(`[data-lane="${n}"]`)), outs = LANES.map((_, n) => m.one(`[data-out="${n}"]`));
-    const heads = LANES.map((_, n) => m.one(`[data-head="${n}"]`)), join = m.one("[data-collector]");
-    const levels = m.all("[data-level]").map(el => ({ el, p: el.dataset.level.split(" ").map(Number) }));
-    // Which records pass the filter is fixed by their number, so the two counts always agree with what is drawn.
-    const kept = id => (id * 2654435761 >>> 0) % 100 < 58;
-    const pool = new Map();
-    const record = key => {
-      if (!pool.has(key)) {
-        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        g.setAttribute("class", "red-solid");
-        g.innerHTML = '<use href="#rec"/><use href="#cap"/>';
-        pool.set(key, g);
-      }
-      return pool.get(key);
-    };
-    let paused = false, base = 16;
-    const passAt = (HEAD + 166) / SPEED, filterAt = (14 + 166) / SPEED, exitAt = (OUT - 6 + 166) / SPEED, joinAt = (END + 166) / SPEED;
-    const draw = t => {
-      const want = new Set(), press = [0, 0, 0];
-      let seen = 0, passed = 0, stored = 0;
-      LANES.forEach((y, n) => {
-        const reach = joinAt + (y + 80) / SPEED, first = n * GAP / 3;
-        const count = Math.floor((t - first) / GAP) + 1;
-        for (let i = 0; i < count; i++) {
-          const id = i * 3 + n, age = t - first - i * GAP;
-          if (age > filterAt) { seen++; if (kept(id)) passed++; }
-          if (kept(id) && age >= reach) stored++;
-          if (age >= reach || !kept(id) && age > filterAt) continue;
-          const el = record(id), x = -166 + age * SPEED;
-          const home = age >= joinAt ? join : age >= exitAt ? outs[n] : age < filterAt ? feeds[n] : null;
-          if (!home) continue;
-          want.add(id);
-          if (el.parentNode !== home) home.append(el);
-          el.lastChild.setAttribute("visibility", age > passAt ? "visible" : "hidden");
-          m.move(el, Math.min(x, END), age >= joinAt ? y - (age - joinAt) * SPEED : y, age >= joinAt ? -4 : 0);
-          const near = Math.abs(age - passAt);
-          if (near < .26) press[n] = Math.max(press[n], 1 - near / .26);
-        }
-      });
-      for (const [id, el] of pool) if (!want.has(id)) { el.remove(); pool.delete(id); }
-      heads.forEach((h, n) => m.move(h, 0, 0, -9.5 * ease(press[n])));
-      levels.forEach(({ el, p: [x0, y0, x1, y1] }, i) => {
-        const full = (stored + i * 13) % 40 / 40, rise = m.axes[2][1] * (4 + 43 * full), d = `M${x0} ${y0}L${x1} ${y1}V${(y1 + rise).toFixed(1)}L${x0} ${(y0 + rise).toFixed(1)}Z`;
-        if (el.getAttribute("d") !== d) el.setAttribute("d", d);
-      });
-      m.say(`${seen} in, ${passed} kept`);
-      return !paused;
-    };
-    const go = () => m.run(t => draw(last = t + base), true);
-    let last = base;
-    draw(base);
-    const pause = m.one("[data-pause]");
-    pause.addEventListener("click", () => { paused = !paused; pause.textContent = paused ? "Play" : "Pause"; if (!paused) { base = last; go(); } });
-    if (still.matches) { paused = true; pause.textContent = "Play"; }
-    return paused ? null : go;
-  },
-
   glasses(m) {
     const steps = range(3, i => m.one(`[data-step="${i}"]`)), rows = range(3, i => m.one(`[data-row="${i}"]`)), arm = m.one("[data-arm]"), button = m.one("[data-button]");
     let approved = false;
@@ -207,7 +148,7 @@ const setups = {
       for (const [name, size] of r.fields) {
         const a = x + 1.4, b = x + size * 10 - 1.4, [tx, ty] = m.at((a + b) / 2, 37.5, 12);
         lines += m.path([[a, 25.6, 12], [a, 28.6, 12], [b, 28.6, 12], [b, 25.6, 12]]);
-        words += `<text class="iso-face-text" data-tone="hi" text-anchor="middle" font-size="7.4" transform="matrix(${[...X, ...Y, tx, ty].join(" ")})">${name}</text>`;
+        words += `<text class="iso-face-text" data-tone="hi" text-anchor="middle" font-size="6.6" transform="matrix(${[...X, ...Y, tx, ty].join(" ")})">${name}</text>`;
         x += size * 10;
       }
       fields.innerHTML = `<path class="iso-line" data-tone="hi" d="${lines}"/>${words}`;
