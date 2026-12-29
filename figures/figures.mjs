@@ -3,97 +3,6 @@ import { Bench, k, G } from "./bench.mjs";
 
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
-/** Home: a stream processor. Records come in on three lanes, gain a field, get filtered and are stored. */
-export function stream() {
-  const b = new Bench({ width: 920, height: 660, plate: { x: -225, y: -112, w: 450, d: 224 }, top: 112, azimuth: 54, elevation: 33, pad: 26 });
-  const LANES = [-66, -20, 26], A = -72, F = 14, END = 74;
-  b.base("STREAM");
-  // Machines at the back
-  for (let i = 0; i < 4; i++) {
-    const x = -196 + i * 31;
-    b.box(x, -104, 0, 28, 20, 74, { r: 1.5 });
-    for (let r = 0; r < 7; r++) {
-      b.front(x + 3, 6 + r * 9, 22, 6.5, -84, (i * 3 + r * 5) % 4 ? "face" : "ink");
-      if ((i + r) % 2) b.front(x + 20.5, 8.3 + r * 9, 2, 2, -84, (i * 7 + r) % 3 ? "grey" : "hot");
-    }
-    b.line([[x + 5, -100, 74], [x + 23, -100, 74]]).line([[x + 5, -96, 74], [x + 23, -96, 74]]);
-  }
-  b.pipe([[-182, -94, 74], [-182, -94, 88], [-88, -94, 88], [-88, -94, 74]], 1.6);
-  // Tall stand of the first operator, far side
-  const leg = (x, y, h) => b.box(x - 8, y - 6, 0, 16, 12, 3, { tone: "lo" }).box(x - 4, y - 3, 3, 8, 6, h - 3).dots([[x - 6, y + 4, 3], [x + 6, y + 4, 3]]);
-  leg(A, -92, 66);
-  LANES.forEach((y, n) => {
-    // Intake: a reel of records and its housing
-    b.box(-206, y - 15, 0, 44, 30, 6, { tone: "lo" }).box(-202, y - 12, 6, 36, 24, 34, { tone: "hi" });
-    b.front(-197, 13, 14, 17, y + 12, "face").line([[-195, y + 12, 26], [-185, y + 12, 26]]).line([[-195, y + 12, 22], [-187, y + 12, 22]]).line([[-195, y + 12, 18], [-186, y + 12, 18]]);
-    b.side(y - 7, 15, 14, 16, -166, "ink");
-    b.can(-184, y, 40, 10, 3, { tone: "lo" }).can(-184, y, 43, 8, 12, { tone: "hi" }).arcs(-184, y, 8, [46, 49, 52]).can(-184, y, 55, 3, 3);
-    // Belt
-    for (const x of [-140, -40, 54]) for (const dy of [-8, 8]) b.box(x - 1.5, y + dy - 1.5, 0, 3, 3, 12, { tone: "lo" });
-    b.box(-164, y - 10, 12, 236, 20, 6, { r: 2 });
-    b.topRect(-161, y - 7.6, 231, 15.2, 18, "belt");
-    range(29, i => b.line([[-157 + i * 8, y - 7.6, 18], [-157 + i * 8, y + 7.6, 18]], { tone: "faint" }));
-    for (const x of [-150, -110, -40, 60]) b.disc([x, y + 10, 15], [0, 1, 0], 2.1, .8, { tone: "lo" });
-  });
-  // Collector
-  for (const y of [-60, 0, 44]) for (const x of [79, 99]) b.box(x - 1.5, y, 0, 3, 3, 8, { tone: "lo" });
-  b.box(76, -78, 8, 26, 130, 6, { r: 2 }).topRect(79, -76, 20, 126, 14, "belt");
-  range(15, i => b.line([[79, -72 + i * 8, 14], [99, -72 + i * 8, 14]], { tone: "faint" }));
-  b.sheet(true);
-  LANES.forEach((y, n) => b.add(`<g data-lane="${n}" clip-path="url(#in${n})"></g>`).group(`data-head="${n}"`, () => b.can(A, y, 40, 5.5, 5, { tone: "hi", lit: true }).can(A, y, 45, 2.2, 14)));
-  b.sheet();
-  LANES.forEach((y, n) => {
-    // The filter is a tunnel: records go in, fewer come out
-    b.box(F - 18, y - 13, 18, 36, 26, 24, { tone: "hi", r: 2 });
-    b.side(y - 8, 18.4, 16, 15, F + 18, "ink");
-    b.front(F - 12, 24, 24, 12, y + 13, "face");
-    range(5, i => b.line([[F - 9 + i * 4.5, y + 13, 25.5], [F - 9 + i * 4.5, y + 13, 34.5]], { tone: "mid" }));
-    b.can(F, y, 42, 5, 4).can(F, y, 46, 1.8, 3, { tone: "lo" });
-    b.can(A, y, 57, 7, 8, { tone: "hi" });
-  });
-  leg(A, 52, 66);
-  b.box(A - 10, -98, 65, 20, 156, 12, { tone: "hi", r: 2 });
-  for (const y of LANES) b.can(A, y, 77, 6, 3).can(A, y, 80, 3.4, 7, { tone: "hi" }).ring(A, y, 87, 1.6);
-  b.dots([[A - 6, -92, 77], [A + 6, -92, 77], [A - 6, 52, 77], [A + 6, 52, 77]]);
-  b.box(72, -106, 0, 34, 32, 44, { tone: "hi", r: 2 }).front(80, 14.2, 18, 15, -74, "ink").can(89, -90, 44, 7, 4).side(-100, 10, 20, 24, 106, "face");
-  range(4, i => b.line([[106, -96, 15 + i * 5], [106, -84, 15 + i * 5]], { tone: "mid" }));
-  b.sheet(true);
-  LANES.forEach((y, n) => b.add(`<g data-out="${n}" clip-path="url(#exit${n})"></g>`));
-  b.add('<g data-collector clip-path="url(#join)"></g>').sheet();
-  // Store
-  const tank = (x, y, i) => {
-    b.can(x, y, 0, 35, 4, { tone: "lo" }).can(x, y, 4, 31, 66, { tone: "hi" }).arcs(x, y, 31, [22, 24, 46, 48], { tone: "lo" });
-    b.can(x, y, 70, 27, 3).can(x, y, 73, 9, 4, { tone: "hi" });
-    b.screws(range(6, j => [x + Math.cos(j * 1.047) * 20, y + Math.sin(j * 1.047) * 20, 73]));
-    const face = (a, z) => [x + 31.4 * Math.cos(a), y + 31.4 * Math.sin(a), z];
-    b.poly([face(.82, 12), face(1.02, 12), face(1.02, 62), face(.82, 62)], "ink");
-    const [p, q] = [b.at(face(.85, 13.5)), b.at(face(.99, 13.5))];
-    b.add(`<path class="f-hot" data-level="${[...p, ...q].map(n => n.toFixed(1)).join(" ")}" d=""/>`);
-    range(8, j => b.line([face(1.06, 15 + j * 6.4), face(j % 2 ? 1.12 : 1.18, 15 + j * 6.4)], { tone: "mid" }));
-  };
-  b.pipe([[89, -90, 48], [89, -90, 106], [160, -62, 106], [160, -62, 76]], 4, { bend: 13, tone: "hi" });
-  tank(160, -62, 0);
-  b.pipe([[160, -58, 88], [160, 30, 88], [160, 30, 76]], 4, { bend: 11, tone: "hi" });
-  b.can(160, -62, 76, 6, 14, { tone: "hi" });
-  tank(160, 30, 1);
-  // Control box
-  b.box(-60, 74, 0, 96, 20, 12, { tone: "hi", r: 2 });
-  for (let i = 0; i < 3; i++) b.knob(-46 + i * 17, 84, 12, 5, 5).line([[-46 + i * 17, 84, 17], [-46 + i * 17 + 3 * Math.cos(i * 2), 84 + 3 * Math.sin(i * 2), 17]], { tone: "hi" });
-  b.topRect(6, 78, 24, 12, 12, "ink").pipe([[36, 84, 5], [62, 84, 2], [62, 60, 2], [89, 60, 2], [89, 52, 9]], 1.1, { bend: 6 });
-  // One record, reused for every one in flight
-  const y0 = 0, one = new Bench({ width: 920, height: 660, plate: b.plate, top: 112, azimuth: 54, elevation: 33, pad: 26 });
-  one.box(-6, y0 - 5.5, 18, 12, 11, 8, { tone: "hi", r: .8, bevel: 0 });
-  b.add(`<defs><g id="rec">${one.out.join("").replace("iso-solid", "iso-solid rec")}</g><g id="cap">`);
-  one.out = []; one.box(-6, y0 - 5.5, 26, 12, 11, 4.5, { tone: "hi", r: .8, bevel: 0 });
-  b.add(one.out.join(""), "</g>");
-  const clip = (id, ...pts) => b.add(`<clipPath id="${id}"><path d="${k.pathOf(pts.map(p => b.at(p)), true)}"/></clipPath>`);
-  const along = (x0, x1, y) => [[x0, y + 9, 16], [x0, y + 9, 36], [x0, y - 9, 36], [x1, y - 9, 36], [x1, y - 9, 16], [x1, y + 9, 16]];
-  LANES.forEach((y, n) => { clip(`in${n}`, ...along(-166, F, y)); clip(`exit${n}`, ...along(F + 18, 110, y)); });
-  clip("join", [76, -74, 36], [102, -74, 36], [102, -74, 12], [102, 60, 12], [76, 60, 12], [76, 60, 36]);
-  b.add("</defs>");
-  return { b, label: "A bench machine that processes a stream. Red records leave three intakes on belts, a press adds a field to each one, a filter lets some of them through, and a collector carries those into two storage tanks." };
-}
-
 /** LocalGlasses: the plan waits at a gate until a person presses the button. */
 export function glasses() {
   const b = new Bench({ plate: { x: -150, y: -84, w: 300, d: 168 }, top: 106, azimuth: 57 });
@@ -127,7 +36,7 @@ export function glasses() {
   b.text("front", [50, -27.9, 95], "PLAN", { size: 5, tone: "faint" });
   ["open the chat", "write the reply", "send it"].forEach((t, i) => {
     b.front(50, 76 - i * 17, 44, 13, -27.9, "screen", `data-row="${i}"`);
-    b.text("front", [53, -27.8, 80.6 - i * 17], t, { size: 4.6, tone: "hi" });
+    b.text("front", [53, -27.8, 80.6 - i * 17], t, { size: 4.3, tone: "hi" });
   });
   b.front(50, 18, 44, 16, -27.9, "hot", "data-key").text("front", [72, -27.8, 24], "APPROVE", { size: 5.6, tone: "faint", anchor: "middle", on: "on-hot" });
   b.box(36, -20, 6, 72, 6, 7, { r: 1 });
@@ -287,7 +196,7 @@ export function riscv() {
   b.box(-116, -48, 18, 232, 26, 52, { tone: "hi", r: 3, bevel: 1 });
   range(20, i => b.line([[-100 + i * 10, -43, 70], [-100 + i * 10, -30, 70]], { tone: "lo" }));
   b.add('<g class="key" data-next tabindex="0" role="button" aria-label="Load the next example instruction">').front(-108, 25, 216, 38, -22, "ink").front(-105, 28, 210, 32, -21.9, "crt");
-  b.text("front", [0, -21.7, 42], "add  x3, x4, x7", { size: 17, anchor: "middle", tone: "faint", on: "on-ink", attrs: "data-asm" });
+  b.text("front", [0, -21.7, 42], "add  x3, x4, x7", { size: 15, anchor: "middle", tone: "faint", on: "on-ink", attrs: "data-asm" });
   b.text("front", [0, -21.7, 32], "0x007201b3", { size: 6.6, anchor: "middle", tone: "faint", on: "dim", attrs: "data-hex" }).add("</g>");
   b.dots([[-112, -22, 66], [112, -22, 66], [-112, -22, 22], [112, -22, 22]]);
   // Console

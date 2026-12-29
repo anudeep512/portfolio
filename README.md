@@ -38,4 +38,4 @@ Records are from [GitHub's custom domain guide](https://docs.github.com/en/pages
 
 ## Fonts
 
-Instrument Sans for text, and a renamed subset of Routed Gothic for lettering, both under the SIL Open Font License (`assets/fonts-licence.txt`).
+JetBrains Mono, under the SIL Open Font License (`assets/fonts-licence.txt`).

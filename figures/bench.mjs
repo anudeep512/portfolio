@@ -78,13 +78,11 @@ export class Bench {
     this.box(x, y, 0, w, 10, .9, { crease: "none" }).dots([[x + 3, y + 5, .9], [x + w - 3, y + 5, .9]], { size: .45 });
     return this.text("top", [x + w / 2, y + 7.2, .9], name, { size: 5.6, tone: "mid", anchor: "middle" });
   }
-  /** Starts a new sheet on top of the drawing so far. Only sheets with moving parts are painted again. */
-  sheet(moving) { return this.add(`</svg><svg class="iso-svg${moving ? " moving" : ""}" viewBox="${this.view}" aria-hidden="true">`); }
-  svg(label, role = "group") {
+  svg(label) {
     const o = this.at([0, 0, 0]);
     const axis = v => this.at(v).map((n, i) => +(n - o[i]).toFixed(4));
     const axes = [o.map(n => +n.toFixed(2)), axis([1, 0, 0]), axis([0, 1, 0]), axis([0, 0, 1])];
-    return `<svg class="iso-svg" viewBox="${this.view}" data-axes="${axes.flat().join(" ")}" role="${role}" aria-label="${label}">${this.out.join("").replace(/ data-free(="[^"]*")?/g, "").replace(/ d="([^"]+)"/g, (_, d) => ` d="${short(d)}"`)}</svg>`;
+    return `<svg class="iso-svg" viewBox="${this.view}" data-axes="${axes.flat().join(" ")}" role="group" aria-label="${label}">${this.out.join("").replace(/ data-free(="[^"]*")?/g, "").replace(/ d="([^"]+)"/g, (_, d) => ` d="${short(d)}"`)}</svg>`;
   }
 }
 
