@@ -6,6 +6,7 @@ The portfolio site of Anudeep Rao, live at <https://anudeep512.github.io/portfol
 - `figures/figures.mjs` draws the machines, one function each, on top of the [Anatomy](https://github.com/wheresryan22/anatomy) kit in `figures/kit` (MIT). `figures/bench.mjs` is the small layer in between.
 - `assets/figures.js` makes them work, and `assets/figures.css` colours them.
 - `index.html`, the page folders and `assets/data.js` are built files. `about/` only forwards old links to Home.
+- `src/icons/` holds the skill and employer icons. Their sources and licences are in `src/icons/LICENCE.txt`.
 
 ## Building
 
