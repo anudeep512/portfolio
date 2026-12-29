@@ -71,7 +71,7 @@ The owner chose these. Don't undo one without asking.
 - Light mode uses `color-scheme: only light`. Without `only`, a phone browser in dark mode darkens the light page by itself.
 - In dark mode the drawings stay **light objects on a dark sheet**. Dark objects on a dark sheet were tried and looked flat.
 
-**Tab icon:** A and P sharing one stem, in black and white, picked by the owner. Red was tried and rejected. The tile is black in a light browser and white in a dark one. It must stay readable at 16 pixels.
+**Tab icon:** a single A in black and white, picked by the owner. The initials AP and a red version were tried and rejected. The tile is black in a light browser and white in a dark one. It must stay readable at 16 pixels.
 
 **Header:** only the menu, centred, with the open page filled in red. No name or logo at the left.
 
