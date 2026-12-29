@@ -17,10 +17,10 @@ fn main() -> io::Result<()> {
     Ok(())
 }
 
-/// A short fingerprint of every style and script.
+/// A short fingerprint of every style and script, and of the tab icon.
 fn version(assets: &Path) -> io::Result<String> {
     let mut hash = DefaultHasher::new();
-    for file in ["site.css", "figures.css", "figures.js", "data.js"] {
+    for file in ["site.css", "figures.css", "figures.js", "data.js", "icon.svg"] {
         fs::read(assets.join(file))?.hash(&mut hash);
     }
     Ok(format!("{:08x}", hash.finish() as u32))
@@ -34,7 +34,7 @@ mod tests {
     fn every_page_links_to_every_other() {
         for page in ALL {
             let html = html(page, "7");
-            for file in [".css\"", ".js\""] { assert!(!html.contains(file), "{} loads a file without a version", page.name); }
+            for file in [".css\"", ".js\"", "icon.svg\""] { assert!(!html.contains(file), "{} loads a file without a version", page.name); }
             assert!(html.starts_with("<!DOCTYPE html>"));
             assert_eq!(html.matches("<h1").count(), 1, "{}", page.name);
             for other in ALL {

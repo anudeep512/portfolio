@@ -277,7 +277,7 @@ pub fn html(page: &Page, version: &str) -> String {
                 <meta name="description" content=page.about/>
                 <meta name="theme-color" content="#0e0f11"/>
                 <script inner_html=THEME></script>
-                <link rel="icon" href=format!("{root}assets/icon.svg")/>
+                <link rel="icon" href=format!("{root}assets/icon.svg?v={version}")/>
                 <link rel="preload" href=format!("{root}assets/jetbrains-mono.woff2") r#as="font" r#type="font/woff2" crossorigin="anonymous"/>
                 <link rel="stylesheet" href=format!("{root}assets/site.css?v={version}")/>
                 {drawn.then(|| view! {
