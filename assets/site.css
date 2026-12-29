@@ -87,7 +87,8 @@ main > h1 + .job { margin-top: 3rem }
 .points li { position: relative; padding-left: 1.7rem; margin: 0 }
 .points li + li { margin-top: .75rem }
 .points li::before { content: ""; position: absolute; left: .2rem; top: .58em; width: .5rem; height: .5rem; background: var(--red) }
-.tools { margin-top: 1.4rem; padding-left: 1.7rem; font-size: .9rem; color: var(--quiet) }
+.tools { display: flex; flex-wrap: wrap; gap: .7rem 1.6rem; margin-top: 1.75rem; padding-left: 1.7rem; color: var(--ink) }
+.tools li { display: flex; align-items: center; gap: .6rem; margin: 0 } .tools span { display: flex } .tools svg { width: 1.4rem; height: 1.4rem }
 .more { margin: 1rem 0 1.75rem; padding-left: 1.7rem }
 .job figure { max-width: 58rem }
 

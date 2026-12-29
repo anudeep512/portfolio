@@ -35,7 +35,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 From Lucide (https://lucide.dev):
-architecture, compilers, data-mining, dbms, deep-learning, deep-learning-topics, dsa, machine-learning, networks, os, parallel, software-engineering
+atomics, architecture, compilers, data-mining, dbms, deep-learning, deep-learning-topics, dsa, machine-learning, networks, os, parallel, software-engineering
 
 ISC License
 

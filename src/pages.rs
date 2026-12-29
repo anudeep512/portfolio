@@ -104,9 +104,9 @@ fn home() -> impl IntoView {
         <section class="split">
             <h2>"Skills"</h2>
             <div>
-                {SKILLS.iter().map(|(group, skills)| view! {
+                {SKILLS.iter().map(|(group, list)| view! {
                     <h3>{*group}</h3>
-                    <ul class="skills">{skills.iter().map(|(name, icon)| view! { <li class:long={name.len() > 16}><span inner_html=*icon></span>{*name}</li> }).collect_view()}</ul>
+                    {skills("skills", list)}
                 }).collect_view()}
             </div>
         </section>
@@ -123,7 +123,14 @@ fn home() -> impl IntoView {
     }
 }
 
-const SKILLS: &[(&str, &[(&str, &str)])] = &[
+type Skills = &'static [(&'static str, &'static str)];
+
+/// Skills as icons with their names.
+fn skills(class: &'static str, list: Skills) -> impl IntoView {
+    view! { <ul class=class>{list.iter().map(|(name, icon)| view! { <li class:long={name.len() > 16}><span inner_html=*icon></span>{*name}</li> }).collect_view()}</ul> }
+}
+
+const SKILLS: &[(&str, Skills)] = &[
     ("Languages", &[("Java", icon!("java")), ("Python", icon!("python")), ("SQL", icon!("sql")), ("C++", icon!("cplusplus")), ("C", icon!("c")), ("Kotlin", icon!("kotlin")), ("JavaScript", icon!("javascript"))]),
     ("Data", &[("Flink", icon!("flink")), ("Kafka", icon!("kafka")), ("Avro", icon!("avro")), ("Snowflake", icon!("snowflake")), ("SingleStore", icon!("singlestore")), ("PostgreSQL", icon!("postgresql"))]),
     ("Web and services", &[("Vert.x", icon!("vertx")), ("React", icon!("react")), ("Node.js", icon!("nodejs")), ("Express", icon!("express"))]),
@@ -172,12 +179,12 @@ fn projects() -> impl IntoView {
     }
 }
 
-fn job(head: impl IntoView, now: bool, tools: &'static str, points: &'static [&'static str], extra: impl IntoView) -> impl IntoView {
+fn job(head: impl IntoView, now: bool, tools: Skills, points: &'static [&'static str], extra: impl IntoView) -> impl IntoView {
     view! {
         <section class="job" class:now=now>
             {head}
             <ul class="points">{points.iter().map(|p| view! { <li>{*p}</li> }).collect_view()}</ul>
-            <p class="tools">{tools}</p>
+            {skills("tools", tools)}
             {extra}
         </section>
     }
@@ -211,9 +218,9 @@ const RESEARCH: &[&str] = &[
 fn work() -> impl IntoView {
     view! {
         <h1>"Work"</h1>
-        {job(place(GOLDMAN, "Goldman Sachs", "Data Engineer", "July 2025 to now", "Bengaluru, India"), true, "Java, Python, SQL, Kafka, Flink, Avro, SingleStore, Snowflake, Vert.x, React", DATA_ENGINEER, ())}
-        {job(place(GOLDMAN, "Goldman Sachs", "ML Intern", "May to July 2024", "Bengaluru, India"), false, "Python, Rasa, spaCy, React", ML_INTERN, ())}
-        {job(place(IITH, "IIT Hyderabad", view! { "Undergraduate research with " {link("https://people.iith.ac.in/sathya_p/", "Dr. Sathya Peri")} }, "August to December 2023", "Hyderabad, India"), false, "C++, multithreading, atomics", RESEARCH, view! {
+        {job(place(GOLDMAN, "Goldman Sachs", "Data Engineer", "July 2025 to now", "Bengaluru, India"), true, &[("Java", icon!("java")), ("Python", icon!("python")), ("SQL", icon!("sql")), ("Kafka", icon!("kafka")), ("Flink", icon!("flink")), ("Avro", icon!("avro")), ("SingleStore", icon!("singlestore")), ("Snowflake", icon!("snowflake")), ("Vert.x", icon!("vertx")), ("React", icon!("react"))], DATA_ENGINEER, ())}
+        {job(place(GOLDMAN, "Goldman Sachs", "ML Intern", "May to July 2024", "Bengaluru, India"), false, &[("Python", icon!("python")), ("Rasa", icon!("rasa")), ("spaCy", icon!("spacy")), ("React", icon!("react"))], ML_INTERN, ())}
+        {job(place(IITH, "IIT Hyderabad", view! { "Undergraduate research with " {link("https://people.iith.ac.in/sathya_p/", "Dr. Sathya Peri")} }, "August to December 2023", "Hyderabad, India"), false, &[("C++", icon!("cplusplus")), ("Multithreading", icon!("parallel")), ("Atomics", icon!("atomics"))], RESEARCH, view! {
             <p class="more">{link("https://github.com/anudeep512/NSW-Parallelisation", "Code, report and poster")}</p>
             {figure!(1, "search", "Four searches at once", "Press anywhere on the board to move the flag", "4 threads ready")}
         })}
