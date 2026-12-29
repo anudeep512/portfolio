@@ -19,6 +19,23 @@ pub fn root(page: &Page) -> &'static str { if page.path.is_empty() { "./" } else
 
 fn link(href: &'static str, text: &'static str) -> impl IntoView { view! { <a href=href>{text}</a> } }
 
+macro_rules! icon { ($name:literal) => { include_str!(concat!("icons/", $name, ".svg")) }; }
+
+const GOLDMAN: &str = icon!("goldman-sachs");
+const IITH_HOME: &str = r#"<img src="./assets/iit-hyderabad.webp" width="192" height="176" alt="">"#;
+const IITH: &str = r#"<img src="../assets/iit-hyderabad.webp" width="192" height="176" alt="">"#;
+
+/// The logo of an employer or school, its name, and the dates on the right.
+fn place(logo: &'static str, name: &'static str, role: &'static str, dates: &'static str, more: &'static str) -> impl IntoView {
+    view! {
+        <div class="place">
+            <span class="logo" inner_html=logo></span>
+            <div><h3>{name}</h3><p>{role}</p></div>
+            <div class="when"><p>{dates}</p><p>{more}</p></div>
+        </div>
+    }
+}
+
 /// A drawing from figures/out in its frame. assets/figures.js finds it by name and makes it work.
 macro_rules! figure {
     ($number:literal, $name:literal, $title:literal, $hint:literal, $readout:literal) => {
@@ -49,30 +66,44 @@ fn home() -> impl IntoView {
             <h1>"Anudeep Rao"</h1>
             <p class="intro">"I'm a data engineer at Goldman Sachs in Bengaluru. I build streaming and large-scale analytics pipelines, mostly in Java and Python."</p>
             <p class="find">
-                {link("mailto:peralaanudeeprao@gmail.com", "peralaanudeeprao@gmail.com")}
                 {link("https://github.com/anudeep512", "GitHub")}
                 {link("https://www.linkedin.com/in/anudeep-rao-perala", "LinkedIn")}
+                {link("mailto:peralaanudeeprao@gmail.com", "E-Mail")}
             </p>
             <p class="where">"Bengaluru, India "<span id="clock">"UTC+5:30"</span></p>
             <script inner_html=CLOCK></script>
         </section>
-        <section>
+        <section class="split">
             <h2>"About"</h2>
-            <p>"I studied computer science at IIT Hyderabad from 2021 to 2025. I was a teaching assistant for Introduction to Programming, and I spent a semester making graph search run in parallel."</p>
-            <p>"I got All India Rank 437 in JEE Advanced and 689 in KVPY, both in 2021. In my free time I mostly play video games."</p>
+            <div>
+                <p>"At IIT Hyderabad I was a teaching assistant for Introduction to Programming, and I spent a semester making graph search run in parallel."</p>
+                <p>"I got All India Rank 437 in JEE Advanced and 689 in KVPY, both in 2021."</p>
+                <p>"In my free time I mostly play video games."</p>
+            </div>
         </section>
-        <section>
-            <h2>"What I work with"</h2>
-            <dl>
-                <dt>"Languages"</dt><dd>"Java, Python, SQL, C++, C, Kotlin, JavaScript"</dd>
-                <dt>"Data"</dt><dd>"Apache Flink, Kafka, Avro, Snowflake, SingleStore, PostgreSQL"</dd>
-                <dt>"Services"</dt><dd>"Vert.x, React, Node.js, Express"</dd>
-                <dt>"ML"</dt><dd>"PyTorch, TensorFlow, spaCy, Rasa, on-device LLMs"</dd>
-                <dt>"AI tools"</dt><dd>"Claude Code, Devin, GitHub Copilot"</dd>
-            </dl>
+        <section class="split">
+            <h2>"Education"</h2>
+            {place(IITH_HOME, "Indian Institute of Technology, Hyderabad", "B.Tech in Computer Science", "2021 to 2025", "CGPA 8.10/10")}
+        </section>
+        <section class="split">
+            <h2>"Skills"</h2>
+            <div>
+                {SKILLS.iter().map(|(group, skills)| view! {
+                    <h3>{*group}</h3>
+                    <ul class="skills">{skills.iter().map(|(name, icon)| view! { <li><span inner_html=*icon></span>{*name}</li> }).collect_view()}</ul>
+                }).collect_view()}
+            </div>
         </section>
     }
 }
+
+const SKILLS: &[(&str, &[(&str, &str)])] = &[
+    ("Languages", &[("Java", icon!("java")), ("Python", icon!("python")), ("SQL", icon!("sql")), ("C++", icon!("cplusplus")), ("C", icon!("c")), ("Kotlin", icon!("kotlin")), ("JavaScript", icon!("javascript"))]),
+    ("Data", &[("Flink", icon!("flink")), ("Kafka", icon!("kafka")), ("Avro", icon!("avro")), ("Snowflake", icon!("snowflake")), ("SingleStore", icon!("singlestore")), ("PostgreSQL", icon!("postgresql"))]),
+    ("Web and services", &[("Vert.x", icon!("vertx")), ("React", icon!("react")), ("Node.js", icon!("nodejs")), ("Express", icon!("express"))]),
+    ("Machine learning", &[("PyTorch", icon!("pytorch")), ("TensorFlow", icon!("tensorflow")), ("spaCy", icon!("spacy")), ("Rasa", icon!("rasa")), ("On-device LLMs", icon!("on-device"))]),
+    ("AI tools", &[("Claude Code", icon!("claude")), ("Devin", icon!("devin")), ("GitHub Copilot", icon!("copilot"))]),
+];
 
 /// One project: what it is, how it works and who did it, beside a drawing of its insides.
 fn project(title: impl IntoView, facts: &'static str, text: impl IntoView, figure: impl IntoView) -> impl IntoView {
@@ -125,17 +156,13 @@ fn projects() -> impl IntoView {
     }
 }
 
-fn job(dates: &'static str, now: bool, place: &'static str, role: &'static str, tools: &'static str, points: &'static [&'static str], extra: impl IntoView) -> impl IntoView {
+fn job(head: impl IntoView, now: bool, tools: &'static str, points: &'static [&'static str], extra: impl IntoView) -> impl IntoView {
     view! {
         <section class="job" class:now=now>
-            <p class="dates">{dates}</p>
-            <div>
-                <h2>{place}</h2>
-                <p class="facts">{role}</p>
-                <ul class="points">{points.iter().map(|p| view! { <li>{*p}</li> }).collect_view()}</ul>
-                <p class="tools">{tools}</p>
-                {extra}
-            </div>
+            {head}
+            <ul class="points">{points.iter().map(|p| view! { <li>{*p}</li> }).collect_view()}</ul>
+            <p class="tools">{tools}</p>
+            {extra}
         </section>
     }
 }
@@ -168,9 +195,9 @@ const RESEARCH: &[&str] = &[
 fn work() -> impl IntoView {
     view! {
         <h1>"Work"</h1>
-        {job("July 2025 to now", true, "Goldman Sachs", "Data Engineer, Bengaluru", "Java, Python, SQL, Kafka, Flink, Avro, SingleStore, Snowflake, Vert.x, React", DATA_ENGINEER, ())}
-        {job("May to July 2024", false, "Goldman Sachs", "ML Intern, Bengaluru", "Python, Rasa, spaCy, React", ML_INTERN, ())}
-        {job("August to December 2023", false, "IIT Hyderabad", "Undergraduate research with Dr. Sathya Peri", "C++, multithreading, atomics", RESEARCH, view! {
+        {job(place(GOLDMAN, "Goldman Sachs", "Data Engineer", "July 2025 to now", "Bengaluru, India"), true, "Java, Python, SQL, Kafka, Flink, Avro, SingleStore, Snowflake, Vert.x, React", DATA_ENGINEER, ())}
+        {job(place(GOLDMAN, "Goldman Sachs", "ML Intern", "May to July 2024", "Bengaluru, India"), false, "Python, Rasa, spaCy, React", ML_INTERN, ())}
+        {job(place(IITH, "IIT Hyderabad", "Undergraduate research with Dr. Sathya Peri", "August to December 2023", "Hyderabad, India"), false, "C++, multithreading, atomics", RESEARCH, view! {
             <p class="more">{link("https://github.com/anudeep512/NSW-Parallelisation", "Code, report and poster")}</p>
             {figure!(1, "search", "Four searches at once", "Press anywhere on the board to move the flag", "4 threads ready")}
         })}
@@ -243,7 +270,7 @@ pub fn html(page: &Page, version: &str) -> String {
                         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5a8.7 8.7 0 1 0 10.7 10.7z"/></svg>
                     </button>
                 </header>
-                <main class=home_page.then_some("home")>{content}</main>
+                <main>{content}</main>
             </body>
         </html>
     };
