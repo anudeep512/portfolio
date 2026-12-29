@@ -44,28 +44,60 @@ function onPress(el, act) {
 
 const setups = {
   glasses(m) {
-    const steps = range(3, i => m.one(`[data-step="${i}"]`)), rows = range(3, i => m.one(`[data-row="${i}"]`)), arm = m.one("[data-arm]"), button = m.one("[data-button]");
-    let approved = false;
+    const each = (n, name) => range(n, i => m.one(`[data-${name}="${i}"]`));
+    const steps = each(3, "step"), rows = each(3, "row"), plans = each(3, "plan"), bars = each(9, "bar"), heard = each(3, "heard"), waves = each(3, "wave");
+    const arm = m.one("[data-arm]"), button = m.one("[data-button]"), key = m.one("[data-key]"), typed = m.one("[data-typed]"), sent = m.one("[data-sent]"), screens = m.all("[data-screen]");
+    const see = (el, on) => { const v = on ? "visible" : "hidden"; if (el.getAttribute("visibility") !== v) el.setAttribute("visibility", v); };
+    // Parts of a hidden screen must not show through, so they inherit rather than say "visible".
+    const within = (el, on) => on ? el.removeAttribute("visibility") : el.setAttribute("visibility", "hidden");
+    const screen = name => screens.forEach(s => see(s, s.dataset.screen === name));
     const lift = a => arm.setAttribute("d", m.path([[-27, 19, 21], [-27, 19 + 25 * Math.cos(a), 21 + 25 * Math.sin(a)]]));
-    const waiting = () => { approved = false; lift(0); steps.forEach(s => m.move(s, 0, 0, 0)); rows.forEach(r => r.classList.remove("done")); m.say("0 of 3 steps run, waiting for you"); };
-    const toggle = () => {
-      m.press(button);
-      if (approved) { m.step = null; return waiting(); }
-      approved = true;
+    const WORDS = [[.3, 0, "tell"], [.55, 0, "mum"], [.95, 1, "I'm on"], [1.4, 1, "my"], [1.7, 2, "way"]], SPOKEN = 2.4, REPLY = "On my way";
+    let stage = "";
+    const speak = () => {
+      stage = "speaking"; button.setAttribute("aria-label", "Approve the plan");
       m.run(t => {
-        lift(1.35 * ease(t / .5));
-        // Step 1 stands nearest the gate and ends up furthest along.
-        steps.forEach((s, i) => m.move(s, 120 * ease((t - .5 - i * .75) / 1.2), 0, 0));
-        const done = range(3, i => t > 1.6 + i * .75);
-        done.forEach((d, i) => rows[i].classList.toggle("done", d));
-        m.say(`Approved, ${done.filter(Boolean).length} of 3 steps run`);
-        return t < 3.3;
+        const talking = t < SPOKEN;
+        lift(0);
+        screen(talking ? "listen" : "plan");
+        waves.forEach((w, i) => see(w, talking && Math.floor(t * 6) % 4 > i));
+        bars.forEach((b, i) => { const h = talking ? .5 + 1.1 * Math.abs(Math.sin(t * 7 + i * 1.9) * Math.sin(t * 3.1 + i)) : .3; b.setAttribute("transform", `translate(0 ${(m.at(56 + i * 4.6, -27.9, 72)[1] * (1 - h)).toFixed(2)}) scale(1 ${h.toFixed(3)})`); });
+        heard.forEach((line, i) => line.textContent = WORDS.filter(w => w[1] === i && t > w[0]).map(w => w[2]).join(" "));
+        // The counters only exist once there is a plan, one for each step.
+        steps.forEach((s, i) => { const k = clamp((t - SPOKEN - .25 - i * .4) / .35); see(s, k > 0); m.move(s, 0, 0, 34 * (1 - k * k)); });
+        plans.forEach((p, i) => within(p, t > SPOKEN + .25 + i * .4));
+        within(key, t > SPOKEN + 1.5);
+        rows.forEach(r => r.classList.remove("done"));
+        const ready = t > SPOKEN + 1.5;
+        if (ready) stage = "waiting";
+        m.say(talking ? "Listening" : ready ? "Waiting for your approval" : "Writing the plan");
+        return !ready;
       });
     };
-    onPress(button, toggle);
-    onPress(m.one("[data-key]"), toggle);
+    const approve = () => {
+      stage = "running";
+      m.run(t => {
+        lift(1.35 * ease(t / .5));
+        const done = i => t > 1.5 + i * 1.1;
+        // Step 1 stands nearest the gate and ends up furthest along.
+        steps.forEach((s, i) => m.move(s, 120 * ease((t - .4 - i * 1.1) / 1.1), 0, 0));
+        rows[0].classList.toggle("done", t > .9);
+        screen(done(0) ? "chat" : "plan");
+        const count = Math.round(REPLY.length * clamp((t - 1.8) / .75));
+        typed.textContent = done(2) ? "" : REPLY.slice(0, count);
+        within(sent, done(2));
+        const over = t > 4.1;
+        m.say(done(2) ? "3 of 3: reply sent" : done(1) ? "2 of 3: reply written" : done(0) ? "1 of 3: chat opened" : "Approved");
+        if (over) { stage = "done"; button.setAttribute("aria-label", "Start again"); }
+        return !over;
+      });
+    };
+    const press = () => { m.press(button); if (stage === "waiting") approve(); else if (stage === "done" || !stage) speak(); else if (stage === "speaking") m.say("Nothing to approve yet"); };
+    onPress(button, press);
+    onPress(key, press);
     onPress(m.one("[data-locked]"), () => m.say("Payments are blocked, approved or not"));
-    waiting();
+    lift(0); screen("listen"); steps.forEach(s => see(s, false)); within(sent, false);
+    return speak;
   },
 
   diffusion(m) {

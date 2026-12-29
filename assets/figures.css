@@ -1,9 +1,9 @@
 /* The machines. Names starting with iso- and tb- come from the Anatomy kit (figures/kit), the fills are this site's. */
 .iso-svg { display: block; width: 100%; height: auto; overflow: visible;
-  --hi: #dfe1e3; --mid: #868b92; --lo: #595e65; --faint: #373b40; --body: #1d2024; --top: #272b30;
-  --s0: #111316; --s1: #15171a; --s2: #191c1f; --s3: #1e2125; --red: #e8452a; --halo: #000; --halo-a: .45;
-  --ink-f: #070809; --crt: #030404; --face: #30343a; --grey: #5d636b; --sky: #434950; --belt: #1a1d20; --screen: #2b2f35; --flap: #24282d;
-  --glass: #fff; --glass-a: .07; --lamp: #3a3f45; --lit: #eceded; --on: #54190d; --on-hi: #ffb3a2; --done: #6b2415; --noise: #6d737b }
+  --hi: #14161a; --mid: #5d636b; --lo: #878d94; --faint: #b0b5ba; --body: #cdd1d4; --top: #dcdfe1;
+  --s0: #8b9198; --s1: #a0a6ac; --s2: #b6bbc0; --s3: #c6cace; --red: #e8452a; --halo: #000; --halo-a: .5;
+  --ink-f: #1b1e23; --crt: #0f1114; --face: #eff1f2; --grey: #9aa1a8; --sky: #c9ced2; --belt: #b3b9be; --screen: #e6e9ea; --flap: #eceeee;
+  --glass: #101215; --glass-a: .3; --lamp: #aeb4b9; --lit: #1b1e23; --on: #ffc2b4; --on-hi: #8f1d0a; --done: #ffc2b4; --noise: #8d939a }
 [data-theme=light] .iso-svg {
   --hi: #1f2126; --mid: #7f838a; --lo: #adb1b5; --faint: #d0d3d4; --body: #fcfcfb; --top: #fff;
   --s0: #d5d8d9; --s1: #e0e2e2; --s2: #eaebeb; --s3: #f3f4f3; --red: #d8351a; --halo: #7d8380; --halo-a: .13;
@@ -44,3 +44,5 @@
 .lamp.ok .f-lamp { fill: var(--lit) } .lamp.bad .f-lamp { fill: var(--red) }
 .cell.bad { fill: var(--red) }
 .trail { fill: none; stroke: var(--red); stroke-width: 2.4px; stroke-linejoin: round; stroke-linecap: round }
+.wave { fill: none; stroke: var(--red); stroke-width: 2px; stroke-linecap: round }
+.f-bubble { fill: var(--grey); opacity: .55 }

@@ -27,18 +27,37 @@ export function glasses() {
   }
   b.disc([-131, 0, 72.5], [0, 1, 0], 3, 1.2, { tone: "hi" }).disc([-131, 1.2, 72.5], [0, 1, 0], 1.6, .4, { tone: "hi" });
   b.group('class="lamp" data-lamp', () => b.front(-13, 71, 4, 3, 0, "hot"));
+  // Your voice, heard at the end of the frame
+  range(3, i => b.add(`<path class="wave" data-wave="${i}" visibility="hidden" d="${k.pathOf(range(13, j => { const a = -.8 + j * .1333, r = 10 + i * 6; return b.at([-9 + r * Math.cos(a), 0, 72 + r * Math.sin(a)]); }))}"/>`));
   // Payments never get a track at all
   b.group('data-locked class="key" tabindex="0" role="button" aria-label="Try the payments box"', () => b.box(-10, -76, 0, 32, 24, 26, { r: 1.5 }).front(-6, 5, 24, 16, -52, "face").box(1, -52, 8, 10, 3, 9, { tone: "hi", r: 1 }).pipe([[3, -50.5, 17], [3, -50.5, 23], [9, -50.5, 23], [9, -50.5, 17]], .9, { bend: 2.4, tone: "hi" }));
   // Phone in its dock
   b.box(30, -46, 0, 84, 34, 6, { tone: "lo", r: 3 }).box(38, -40, 6, 68, 24, 6, { r: 2 });
   b.box(44, -34, 10, 56, 6, 98, { tone: "hi", r: 1.5, bevel: .8 });
   b.front(46.5, 13, 51, 92, -28, "ink");
-  b.text("front", [50, -27.9, 95], "PLAN", { size: 5, tone: "faint" });
-  ["open the chat", "write the reply", "send it"].forEach((t, i) => {
-    b.front(50, 76 - i * 17, 44, 13, -27.9, "screen", `data-row="${i}"`);
-    b.text("front", [53, -27.8, 80.6 - i * 17], t, { size: 4.3, tone: "hi" });
+  // Three screens: listening, the plan, and the chat it opens
+  const say = (x, z, t, opts) => b.text("front", [x, -27.8, z], t, { size: 4.3, tone: "hi", ...opts });
+  b.group('data-screen="listen" visibility="hidden"', () => {
+    say(50, 95, "LISTENING", { size: 5, on: "on-ink" });
+    range(9, i => b.group(`data-bar="${i}"`, () => b.front(52 + i * 4.6, 67, 2.4, 10, -27.9, "hot")));
+    range(3, i => say(50, 48 - i * 8, "", { size: 5, on: "on-ink", attrs: `data-heard="${i}"` }));
   });
-  b.front(50, 18, 44, 16, -27.9, "hot", "data-key").text("front", [72, -27.8, 24], "APPROVE", { size: 5.6, tone: "faint", anchor: "middle", on: "on-hot" });
+  b.group('data-screen="plan"', () => {
+    say(50, 95, "PLAN", { size: 5, on: "on-ink" });
+    ["open the chat", "write the reply", "send it"].forEach((t, i) => b.group(`data-plan="${i}"`, () => {
+      b.front(50, 76 - i * 17, 44, 13, -27.9, "screen", `data-row="${i}"`);
+      say(53, 80.6 - i * 17, t);
+    }));
+    b.group("data-key", () => { b.front(50, 18, 44, 16, -27.9, "hot"); say(72, 24, "APPROVE", { size: 5.6, anchor: "middle", on: "on-hot" }); });
+  });
+  b.group('data-screen="chat" visibility="hidden"', () => {
+    b.front(46.5, 13, 51, 92, -27.95, "screen").front(46.5, 92, 51, 13, -27.9, "ink");
+    say(50, 96.4, "Mum", { size: 5.6, on: "on-ink" });
+    b.front(49, 74, 39, 12, -27.9, "bubble"); say(51, 78.4, "Where are you?");
+    b.group("data-sent", () => { b.front(62, 55, 33, 12, -27.9, "hot"); say(64.5, 59.4, "On my way", { on: "on-hot" }); say(95, 48.6, "sent", { size: 4, tone: "mid", anchor: "end" }); });
+    b.front(49, 17, 46, 12, -27.9, "face", 'stroke="currentColor" stroke-width=".5"');
+    say(51.5, 21.4, "", { attrs: "data-typed" });
+  });
   b.box(36, -20, 6, 72, 6, 7, { r: 1 });
   // The track the steps run on
   b.pipe([[84, 24, 3], [76, 24, 2], [76, 12, 2], [-10, 12, 2], [-20, 12, 4]], 1, { bend: 5 });
@@ -51,7 +70,7 @@ export function glasses() {
   // The approve button
   b.box(84, 14, 0, 44, 32, 8, { tone: "hi", r: 3 }).screws([[89, 19, 8], [123, 19, 8], [89, 41, 8], [123, 41, 8]]).can(106, 30, 8, 12, 3);
   b.group('data-button class="red-solid key" tabindex="0" role="button" aria-label="Approve the plan"', () => b.can(106, 30, 11, 9.4, 7, { tone: "hi" }));
-  return { b, label: "A pair of camera glasses on a stand beside a phone in a dock. The phone shows a plan with three steps. Three numbered counters wait behind a barrier until the red approve button is pressed." };
+  return { b, label: "A pair of camera glasses on a stand beside a phone in a dock. You speak, and the phone turns it into a plan with three steps, each with a numbered counter behind a barrier. After the red approve button is pressed the counters pass, the chat opens and the reply is sent." };
 }
 
 /** Text style transfer: eighteen letter flaps settle from noise into a sentence in the chosen tense. */
