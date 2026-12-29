@@ -1,0 +1,21 @@
+[package]
+name = "portfolio"
+version = "0.1.0"
+edition = "2021"
+description = "Renders the portfolio pages to plain HTML files"
+
+[workspace]
+members = ["hall"]
+
+[dependencies]
+leptos = { version = "0.8", features = ["ssr"] }
+
+[profile.release.package.hall]
+opt-level = "z"
+
+[profile.wasm]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

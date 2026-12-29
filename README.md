@@ -1,17 +1,25 @@
 # Portfolio
 
-The portfolio site of Anudeep Rao. This is the first static page; no build step is needed.
+The portfolio site of Anudeep Rao, live at <https://anudeep512.github.io/portfolio/>.
 
+- `src/` writes the pages with Leptos. The words are in `src/pages.rs`.
+- `hall/` is the 3D scene: a WebGL2 renderer in Rust, compiled to WebAssembly.
+- `assets/` holds the styles, fonts and page script, plus the built renderer (`hall.js`, `hall_bg.wasm`).
+- `index.html` and the `about`, `projects`, `work` and `blog` folders are built files. Edit `src/pages.rs` instead.
+
+## Building
+
+    rustup target add wasm32-unknown-unknown
+    cargo install wasm-bindgen-cli --version 0.2.131
+    npm install -g binaryen
+    tools/build.sh
     python3 -m http.server 8000   # then open http://localhost:8000
 
-- `index.html` holds the page, its styles and the menu script.
-- `skyline.svg` is drawn by `tools/skyline.py`. Edit the script and rerun it to change the scene.
-- `fonts/` holds IM Fell Double Pica by Igino Marini, under the SIL Open Font License (`fonts/OFL.txt`).
+`cargo test --workspace` checks the pages and the scene's geometry.
 
 ## Hosting
 
-GitHub Pages serves the site from the root of `main`, so a push to `main` updates it.
-Turn it on once under Settings > Pages: Source "Deploy from a branch", branch `main`, folder `/ (root)`.
+GitHub Pages serves the root of `main` as it is, with no build step there. Run `tools/build.sh` and commit the result before pushing.
 
 ## Connecting a domain
 
@@ -30,3 +38,7 @@ Turn it on once under Settings > Pages: Source "Deploy from a branch", branch `m
 4. Wait for DNS, which can take up to 24 hours, then tick "Enforce HTTPS" on the same Pages screen.
 
 Records are from [GitHub's custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+
+## Fonts
+
+IM Fell Great Primer and EB Garamond, both under the SIL Open Font License (`assets/fonts-licence.txt`).
