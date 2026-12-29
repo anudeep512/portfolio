@@ -8,6 +8,8 @@ The portfolio site of Anudeep Rao Perala, live at <https://anudeep512.github.io/
 - `index.html`, the page folders and `assets/data.js` are built files. `about/` only forwards old links to Home.
 - `src/icons/` holds the skill and employer icons. Their sources and licences are in `src/icons/LICENCE.txt`.
 
+`CLAUDE.md` has the design decisions and explains how the drawings work, for people and for AI tools.
+
 ## Building
 
     tools/build.sh                # needs Node and Rust
@@ -15,7 +17,7 @@ The portfolio site of Anudeep Rao Perala, live at <https://anudeep512.github.io/
 
 Styles and scripts are loaded with a `?v=` that changes when they do, so always finish an edit with `tools/build.sh`.
 
-Run `cargo test` after a build to check the pages.
+Run `cargo test` after a build to check the pages, and `node tools/check.mjs` to try them in a browser (it needs Playwright).
 
 ## Hosting
 
