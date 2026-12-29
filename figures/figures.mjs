@@ -267,41 +267,6 @@ export function sudoku() {
   return { b, label: "A nine by nine sudoku board beside a panel of twenty-seven lamps. Threads check rows, columns and boxes in turn, and each check lights its lamp." };
 }
 
-/** Querer: posting a comment opens one drawer, and a trigger turns the counter on another. */
-export function querer() {
-  const b = new Bench({ plate: { x: -112, y: -72, w: 236, d: 156 }, top: 134, azimuth: 60, elevation: 28, pad: 22 });
-  b.base("QUERER");
-  b.box(-92, -56, 0, 150, 70, 5, { tone: "lo", r: 3 }).box(-88, -52, 5, 142, 62, 116, { tone: "hi", r: 2, bevel: 1 });
-  b.box(-91, -55, 121, 148, 68, 4, { r: 2 });
-  range(4, i => b.line([[-80, -40 + i * 12, 125], [46, -40 + i * 12, 125]], { tone: "faint" }));
-  const names = ["posts", "users", "tags", "post_votes", "comment_votes", "user_count_number", "comments"];
-  const place = i => [[-84, 93, 66], [-16, 93, 66], [-16, 65, 66], [-84, 37, 66], [-16, 37, 66], [-84, 9, 134], [-84, 65, 66]][i];
-  names.forEach((t, i) => {
-    const [x, z, w] = place(i);
-    b.front(x, z, w, 24, 10, "ink");
-    b.group(`data-drawer="${t}"`, () => {
-      if (t === "comments") b.add('<path class="f-grey" data-inside d=""/><path class="f-shade" data-cheek d=""/>').group('data-slip class="red-solid" opacity="0"', () => b.box(x + 14, -4, z + 8, 38, 2, 17, { tone: "hi", r: .4, bevel: 0 }));
-      b.box(x + .6, 9, z + .6, w - 1.2, 4, 22.8, { tone: "hi", r: 1, bevel: 0 });
-      b.front(x + 6, z + 11, t.length * 3.7 + 9, 8.6, 13, "face", 'stroke="currentColor" stroke-width=".5"').text("front", [x + 10, 13.1, z + 13.4], t, { size: 6, tone: "hi" });
-      b.box(x + w / 2 - 8, 13, z + 4, 16, 3, 3, { tone: "hi", r: 1, bevel: 0 });
-      b.dots([[x + 3, 13, z + 20], [x + w - 3, 13, z + 20], [x + 3, 13, z + 4], [x + w - 3, 13, z + 4]], { size: .5 });
-      if (i === 5) { b.front(x + 96, z + 6, 30, 13, 13, "ink"); range(3, j => b.front(x + 97.4 + j * 9.4, z + 7.4, 8.4, 10.2, 13.1, "flap").text("front", [x + 101.6 + j * 9.4, 13.2, z + 9.2], "0", { size: 9.4, tone: "hi", anchor: "middle", attrs: `data-digit="${j}"` })); }
-    });
-  });
-  // Trigger linkage on the side
-  b.box(54, -14, 92, 5, 16, 7, { r: 1 }).box(54, -14, 14, 5, 16, 7, { r: 1 });
-  b.group("data-rod", () => b.pipe([[62, -6, 12], [62, -6, 104]], 1.7, { bend: 0, tone: "hi" }).disc([59, -6, 46], [1, 0, 0], 5, 5, { tone: "hi" }));
-  b.disc([59, -6, 18], [1, 0, 0], 10, 4, { tone: "hi" }).disc([63, -6, 18], [1, 0, 0], 3, 2, { tone: "hi" });
-  // Post key
-  b.pipe([[84, 4, 3], [84, -6, 3], [68, -6, 3], [62, -6, 6]], 1.2, { bend: 5 });
-  b.box(76, 4, 0, 36, 34, 8, { r: 3 }).screws([[80, 8, 8], [108, 8, 8], [80, 34, 8], [108, 34, 8]]).can(94, 21, 8, 11, 2.4);
-  b.group('data-button class="red-solid key" tabindex="0" role="button" aria-label="Post a comment"', () => b.can(94, 21, 10.4, 8.6, 6, { tone: "hi" }));
-  // The question being answered
-  b.box(-86, 30, 0, 74, 28, 1.2, { tone: "hi", r: 1, bevel: 0 });
-  b.text("top", [-82, 38, 1.2], "How do I reverse", { size: 6, tone: "hi" }).text("top", [-82, 45, 1.2], "a linked list?", { size: 6, tone: "hi" }).topRect(-82, 49, 14, 4, 1.2, "grey").topRect(-65, 49, 12, 4, 1.2, "grey");
-  return { b, label: "A cabinet with seven drawers named after the database tables. Pressing the red button drops a comment into the comments drawer, and a rod on the side turns the counter on the user count drawer." };
-}
-
 /** The graph for the search board: every node joins its three nearest earlier nodes, as NSW building does. */
 export const NODES = (() => {
   let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, pts = [];

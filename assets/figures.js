@@ -232,38 +232,6 @@ const setups = {
     return go;
   },
 
-  querer(m) {
-    const drawer = m.one('[data-drawer="comments"]'), slip = m.one("[data-slip]"), rod = m.one("[data-rod]"), digits = m.all("[data-digit]"), button = m.one("[data-button]");
-    const inside = m.one("[data-inside]"), cheek = m.one("[data-cheek]"); let count = 0;
-    const open = d => {
-      m.move(drawer, 0, d, 0);
-      // The drawer moves as one piece, so its inside is redrawn to stop where the cabinet starts.
-      const x0 = -79, x1 = -23, z = 82, b = 10 - d;
-      inside.setAttribute("d", d > .5 ? m.path([[x0, b, z], [x1, b, z], [x1, 10, z], [x0, 10, z]]) + "Z" : "");
-      cheek.setAttribute("d", d > .5 ? m.path([[x1, b, 67], [x1, 10, 67], [x1, 10, z], [x1, b, z]]) + "Z" : "");
-    };
-    const write = () => digits.forEach((d, i) => d.textContent = String(count).padStart(3, "0")[i]);
-    open(0);
-    const go = () => {
-      m.press(button);
-      count = (count + 1) % 1000;
-      const to = count;
-      digits.forEach((d, i) => d.textContent = String(to - 1).padStart(3, "0")[i]);
-      m.run(t => {
-        open(30 * (ease(t / .5) - ease((t - 1.5) / .5)));
-        slip.setAttribute("opacity", t > .45 && t < 1.85 ? 1 : 0);
-        m.move(slip, 0, -8, 46 * (1 - ease((t - .5) / .7)));
-        m.move(rod, 0, 0, -9 * (ease((t - 1.9) / .25) - ease((t - 2.3) / .35)));
-        if (t > 2.15) write();
-        m.say(t < 1.9 ? "INSERT INTO comments" : t < 2.6 ? "Trigger: insert_comments" : `total_number_comments = ${to}`);
-        return t < 2.7;
-      });
-    };
-    onPress(button, go);
-    m.say("Waiting for a comment");
-    return go;
-  },
-
   search(m) {
     const near = NODES.map(() => []);
     for (const [a, b] of EDGES) { near[a].push(b); near[b].push(a); }

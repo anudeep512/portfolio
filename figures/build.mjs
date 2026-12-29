@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import * as F from "./figures.mjs";
 const out = new URL("./out/", import.meta.url);
 mkdirSync(out, { recursive: true });
-for (const name of ["glasses", "diffusion", "photos", "concurrx", "riscv", "sudoku", "querer", "search"]) {
+for (const name of ["glasses", "diffusion", "photos", "concurrx", "riscv", "sudoku", "search"]) {
   const { b, label } = F[name]();
   const svg = b.svg(label);
   writeFileSync(new URL(`${name}.svg`, out), svg);
