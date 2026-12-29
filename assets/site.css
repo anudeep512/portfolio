@@ -32,7 +32,13 @@ nav a[aria-current] { color: #fff4dc; background: linear-gradient(90deg, rgb(var
 main h1 { font-size: 2.75rem; margin: .1rem 0 1.5rem }
 main h2 { font-size: 1.7rem; margin: 0 0 .6rem }
 main p + p { margin-top: 1rem }
-main p + h2 { margin-top: 2.5rem }
+main p + h2, main dl + h2, main section + section { margin-top: 2.5rem }
+main .facts { color: var(--quiet); margin: -.35rem 0 .7rem }
+main .facts + p { margin-top: 0 }
+main ul { list-style: none; padding: 0 }
+main li + li { margin-top: .6rem }
+main dt { color: var(--quiet) }
+main dd { margin: 0 0 .6rem }
 
 .hint { position: fixed; left: 7vw; bottom: 4vh; font-size: 1.05rem; color: var(--quiet); display: none }
 .hint kbd { font: inherit; color: var(--bone); margin-left: 1rem }
