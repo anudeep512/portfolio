@@ -43,10 +43,9 @@ fn place(logo: &'static str, name: &'static str, role: impl IntoView, dates: &'s
 
 /// A drawing from figures/out in its frame. assets/figures.js finds it by name and makes it work.
 macro_rules! figure {
-    ($number:literal, $name:literal, $title:literal, $hint:literal, $readout:literal) => {
+    ($name:literal, $hint:literal, $readout:literal) => {
         view! {
             <figure data-fig=$name>
-                <figcaption><span>"Fig "{$number}</span><span>{$title}</span></figcaption>
                 <div class="draw" inner_html=include_str!(concat!("../figures/out/", $name, ".svg"))></div>
                 <div class="panel"><span class="hint">{$hint}</span><output data-readout="" aria-live="off">{$readout}</output></div>
             </figure>
@@ -154,29 +153,29 @@ fn projects() -> impl IntoView {
             <p>"The language model and the speech recognition both run on the phone. After one model download of about 2.6 GB, the agent works offline."</p>
             <p>"The model can only pick from a fixed list of actions or draft a plan. A plan waits until you approve it, and if you edit it you approve it again. Payments, passwords and one-time codes are blocked outright."</p>
             <p>"On a mid-range phone with a warm cache, the first word takes about 1.8 seconds on the GPU and 6.7 on the CPU."</p>
-        }, figure!(1, "glasses", "The approval gate", "Speak, check the plan, then press the red button", "Nothing runs until you approve it"))}
+        }, figure!("glasses", "Speak, check the plan, then press the red button", "Nothing runs until you approve it"))}
         {project(link("https://github.com/anudeep512/Fine-Grained-TST-using-Diffusion", "Text style transfer with diffusion"), "Team project, Python, PyTorch", view! {
             <p>"Changing one thing about a sentence, such as its tense, while keeping what it says."</p>
             <p>"A diffusion model starts from noise and cleans it up a little at a time until a sentence is left. We built on the open-source DiffuSeq code and added style tokens through cross-attention, so the style you ask for steers every step."</p>
             <p>"We trained it on the StylePTB dataset for over 100,000 iterations."</p>
-        }, figure!(2, "diffusion", "From noise to a sentence", "Pick a tense. This shows the idea, the model isn't running here", "Step 1,000 of 1,000"))}
+        }, figure!("diffusion", "Pick a tense. This shows the idea, the model isn't running here", "Step 1,000 of 1,000"))}
         {project(link("https://github.com/anudeep512/PhotoN", "PhotoN"), "Team project, React, Express, MongoDB, Gemini", view! {
             <p>"A photo gallery and marketplace. It has albums, sharing, favourites, a bin, a locked folder, and feeds for public photos and people you follow."</p>
             <p>"When you upload a photo, Gemini looks at it and writes 5 keywords. When you search, Gemini turns your sentence into keywords too, and the two are matched. So you can look for your photos in plain words without tagging anything."</p>
             <p>"The app talks to its server through 50 REST endpoints."</p>
-        }, figure!(3, "photos", "Search by keyword", "Press a word to search the rack", "7 photos, 5 keywords each"))}
+        }, figure!("photos", "Press a word to search the rack", "7 photos, 5 keywords each"))}
         {project(link("https://github.com/anudeep512/Compilers-Project", "ConcurrX"), "Team of 4, C++, Flex, Bison", view! {
             <p>"A small programming language for parallel programs, and the compiler for it. You write tasks, and the language itself can time them across different thread counts."</p>
             <p>"Flex splits the source into tokens, Bison builds the structure, and a checking pass uses symbol tables to catch more than 30 kinds of error. What comes out is C++."</p>
-        }, figure!(4, "concurrx", "Tasks on threads", "Turn the dial to change the number of threads", "8 tasks waiting"))}
+        }, figure!("concurrx", "Turn the dial to change the number of threads", "8 tasks waiting"))}
         {project(link("https://github.com/anudeep512/RISC-V-Disassembler", "RISC-V disassembler"), "Course project, C++", view! {
             <p>"A processor instruction is just 32 bits. This program reads those bits and writes back the assembly line they came from. It knows 35 instructions across the R, I, S, B, U and J formats, and adds labels for the jumps."</p>
             <p>"The switches are live. Flip any of them and the same decoding rules run on this page."</p>
-        }, figure!(5, "riscv", "One instruction, 32 switches", "Flip a switch, or press the screen for another example", "R format: add  x3, x4, x7"))}
+        }, figure!("riscv", "Flip a switch, or press the screen for another example", "R format: add  x3, x4, x7"))}
         {project(link("https://github.com/anudeep512/PThread-vs-OpenMP", "Sudoku validator"), "Course project, C++, Pthreads, OpenMP", view! {
             <p>"Checking a finished sudoku means 27 separate questions: 9 rows, 9 columns and 9 boxes. None of them depends on another, so threads can share them out."</p>
             <p>"I wrote it twice, once with Pthreads and once with OpenMP, and timed both. OpenMP did better in my tests."</p>
-        }, figure!(6, "sudoku", "27 checks, shared out", "Press a number to break the board", "27 checks to do"))}
+        }, figure!("sudoku", "Press a number to break the board", "27 checks to do"))}
     }
 }
 
@@ -223,7 +222,7 @@ fn work() -> impl IntoView {
         {job(place(GOLDMAN, "Goldman Sachs", "ML Intern", "May to July 2024", "Bengaluru, India"), false, &[("Python", icon!("python")), ("Rasa", icon!("rasa")), ("spaCy", icon!("spacy")), ("React", icon!("react"))], ML_INTERN, ())}
         {job(place(IITH, "IIT Hyderabad", view! { "Undergraduate research with " {link("https://people.iith.ac.in/sathya_p/", "Dr. Sathya Peri")} }, "August to December 2023", "Hyderabad, India"), false, &[("C++", icon!("cplusplus")), ("Multithreading", icon!("parallel")), ("Atomics", icon!("atomics"))], RESEARCH, view! {
             <p class="more">{link("https://github.com/anudeep512/NSW-Parallelisation", "Code, report and poster")}</p>
-            {figure!(1, "search", "Four searches at once", "Press anywhere on the board to move the flag", "4 threads ready")}
+            {figure!("search", "Press anywhere on the board to move the flag", "4 threads ready")}
         })}
     }
 }
