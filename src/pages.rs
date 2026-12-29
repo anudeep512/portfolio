@@ -32,28 +32,42 @@ macro_rules! figure {
     };
 }
 
+/// Shows the time in Bengaluru, and how far that is from the clock of whoever is reading.
+const CLOCK: &str = r##"const clock = document.getElementById("clock");
+function tick() {
+  const now = new Date(), gap = 330 + now.getTimezoneOffset(), far = Math.abs(gap);
+  const time = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
+  const hours = Math.floor(far / 60) + (far % 60 ? ":" + String(far % 60).padStart(2, "0") : "");
+  clock.textContent = time + " // " + (gap ? hours + (far === 60 ? " hr " : " hrs ") + (gap > 0 ? "ahead of you" : "behind you") : "same time as you");
+  setTimeout(tick, 60000 - now % 60000 + 50);
+}
+tick();"##;
+
 fn home() -> impl IntoView {
     view! {
         <section class="hero">
             <h1>"Anudeep Rao"</h1>
             <p class="intro">"I'm a data engineer at Goldman Sachs in Bengaluru. I build streaming and large-scale analytics pipelines, mostly in Java and Python."</p>
-            <p class="find">{link("https://github.com/anudeep512", "GitHub")}{link("https://www.linkedin.com/in/anudeep-rao-perala", "LinkedIn")}</p>
+            <p class="find">
+                {link("mailto:peralaanudeeprao@gmail.com", "peralaanudeeprao@gmail.com")}
+                {link("https://github.com/anudeep512", "GitHub")}
+                {link("https://www.linkedin.com/in/anudeep-rao-perala", "LinkedIn")}
+            </p>
+            <p class="where">"Bengaluru, India "<span id="clock">"UTC+5:30"</span></p>
+            <script inner_html=CLOCK></script>
         </section>
-        <section class="split">
+        <section>
             <h2>"About"</h2>
-            <div>
-                <p>"I studied computer science at IIT Hyderabad from 2021 to 2025. I was a teaching assistant for Introduction to Programming, and I spent a semester making graph search run in parallel."</p>
-                <p>"I got All India Rank 437 in JEE Advanced and 689 in KVPY, both in 2021."</p>
-                <p>"In my free time I mostly play video games."</p>
-            </div>
+            <p>"I studied computer science at IIT Hyderabad from 2021 to 2025. I was a teaching assistant for Introduction to Programming, and I spent a semester making graph search run in parallel."</p>
+            <p>"I got All India Rank 437 in JEE Advanced and 689 in KVPY, both in 2021. In my free time I mostly play video games."</p>
         </section>
-        <section class="split">
+        <section>
             <h2>"What I work with"</h2>
             <dl>
                 <dt>"Languages"</dt><dd>"Java, Python, SQL, C++, C, Kotlin, JavaScript"</dd>
                 <dt>"Data"</dt><dd>"Apache Flink, Kafka, Avro, Snowflake, SingleStore, PostgreSQL"</dd>
                 <dt>"Services"</dt><dd>"Vert.x, React, Node.js, Express"</dd>
-                <dt>"Machine learning"</dt><dd>"PyTorch, TensorFlow, spaCy, Rasa, on-device LLMs"</dd>
+                <dt>"ML"</dt><dd>"PyTorch, TensorFlow, spaCy, Rasa, on-device LLMs"</dd>
                 <dt>"AI tools"</dt><dd>"Claude Code, Devin, GitHub Copilot"</dd>
             </dl>
         </section>
@@ -69,12 +83,12 @@ fn projects() -> impl IntoView {
     view! {
         <h1>"Projects"</h1>
         <p class="lead">"Each drawing shows how the project works inside. They all do something, so press the buttons."</p>
-        {project("LocalGlasses", "Android, Kotlin, LiteRT-LM, Whisper", view! {
+        {project(link("https://github.com/anudeep512/LocalGlasses", "LocalGlasses"), "Android, Kotlin, LiteRT-LM, Whisper", view! {
             <p>"An Android app that connects to Ray-Ban Meta glasses. You talk to it, and an AI agent on the phone works out what to do: call someone, reply on WhatsApp, open YouTube or change a setting."</p>
             <p>"The language model and the speech recognition both run on the phone. After one model download of about 2.6 GB, the agent works offline."</p>
             <p>"The model can only pick from a fixed list of actions or draft a plan. A plan waits until you approve it, and if you edit it you approve it again. Payments, passwords and one-time codes are blocked outright."</p>
             <p>"On a mid-range phone with a warm cache, the first word takes about 1.8 seconds on the GPU and 6.7 on the CPU."</p>
-        }, figure!(1, "glasses", "The approval gate", "Press the red button to approve the plan, or try the locked box", "0 of 3 steps run, waiting for you"))}
+        }, figure!(1, "glasses", "The approval gate", "Speak, check the plan, then press the red button", "Nothing runs until you approve it"))}
         {project(link("https://github.com/anudeep512/Fine-Grained-TST-using-Diffusion", "Text style transfer with diffusion"), "Team project, Python, PyTorch", view! {
             <p>"Changing one thing about a sentence, such as its tense, while keeping what it says."</p>
             <p>"A diffusion model starts from noise and cleans it up a little at a time until a sentence is left. We built on the open-source DiffuSeq code and added style tokens through cross-attention, so the style you ask for steers every step."</p>
@@ -111,61 +125,53 @@ fn projects() -> impl IntoView {
     }
 }
 
-/// One thing I did: a short name, what it was, and the tools it took.
-type Point = (&'static str, &'static str, &'static [&'static str]);
-
-fn job(dates: &'static str, now: bool, place: &'static str, role: &'static str, points: &'static [Point], extra: impl IntoView) -> impl IntoView {
-    let points = points.iter().map(|(name, text, tools)| view! {
-        <li>
-            <h3>{*name}</h3>
-            <p>{*text}</p>
-            <ul class="tools" aria-label="Tools">{tools.iter().map(|t| view! { <li>{*t}</li> }).collect_view()}</ul>
-        </li>
-    }).collect_view();
+fn job(dates: &'static str, now: bool, place: &'static str, role: &'static str, tools: &'static str, points: &'static [&'static str], extra: impl IntoView) -> impl IntoView {
     view! {
         <section class="job" class:now=now>
             <p class="dates">{dates}</p>
             <div>
                 <h2>{place}</h2>
                 <p class="facts">{role}</p>
+                <ul class="points">{points.iter().map(|p| view! { <li>{*p}</li> }).collect_view()}</ul>
+                <p class="tools">{tools}</p>
                 {extra}
-                <ol class="points">{points}</ol>
             </div>
         </section>
     }
 }
 
-const DATA_ENGINEER: &[Point] = &[
-    ("Event pipelines", "Built fault-tolerant Kafka pipelines that store high-volume event data for post-trade systems.", &["Java", "Kafka", "SingleStore"]),
-    ("Nested events into tables", "Stored nested Avro events as linked parent and child tables, with the table layout worked out from the Avro schema.", &["Flink", "Avro", "SingleStore"]),
-    ("Flink jobs from annotations", "Added generic types and declarative validation to a framework that turns annotated Java into Apache Flink jobs.", &["Java", "Flink", "Gradle"]),
-    ("Rebuilding full records", "Built a stateful pipeline that puts complete records back together from messages that only carry what changed.", &["Java", "Flink", "Kafka"]),
-    ("Rules from XML to Java", "Moved a set of XML enrichment rules to Java stream operators with AI assistance, in small reviewed batches.", &["Java", "Devin", "GitHub Copilot"]),
-    ("Fields from one SELECT", "Built a Python pipeline framework where a new derived field takes one SELECT statement. It can restart and refill past dates.", &["Python", "SQL", "Jinja2"]),
-    ("Graph work in Snowflake", "Moved a heavy daily graph computation from SingleStore to Snowflake, where it runs much faster.", &["Python", "Snowflake", "SQL"]),
-    ("APIs and interface", "Built REST APIs for searching and tracing analytics data, and the React interface that sits on them.", &["Java", "Vert.x", "React"]),
+const DATA_ENGINEER: &[&str] = &[
+    "Built fault-tolerant Kafka pipelines that store high-volume event data for post-trade systems.",
+    "Stored nested Avro events as linked parent and child tables, with the table layout worked out from the Avro schema.",
+    "Added generic types and declarative validation to a framework that turns annotated Java into Apache Flink jobs.",
+    "Built a stateful pipeline that puts complete records back together from messages that only carry what changed.",
+    "Moved a set of XML enrichment rules to Java stream operators with AI assistance, in small reviewed batches.",
+    "Built a Python pipeline framework where a new derived field takes one SELECT statement. It can restart and refill past dates.",
+    "Moved a heavy daily graph computation from SingleStore to Snowflake, where it runs much faster.",
+    "Built REST APIs for searching and tracing analytics data, and the React interface that sits on them.",
 ];
 
-const ML_INTERN: &[Point] = &[
-    ("Questions into API calls", "Built a chat assistant that turns plain-English questions into data API calls with the right parameters.", &["Rasa", "spaCy"]),
-    ("One shared layer", "Every use case goes through one shared layer, described by a JSON file per API. Adding another is mostly configuration.", &["Rasa", "JSON"]),
-    ("Names and dates", "Compared fuzzy-matching methods and date-parsing libraries, then built custom extractors for both.", &["Python", "RapidFuzz"]),
-    ("Chat interface", "Built the chat window people type into, and wrote the design and handover documents.", &["React"]),
+const ML_INTERN: &[&str] = &[
+    "Built a chat assistant that turns plain-English questions into data API calls with the right parameters.",
+    "Put every use case behind one shared layer, described by a JSON file per API, so adding another is mostly configuration.",
+    "Compared fuzzy-matching methods and date-parsing libraries, then built custom extractors for names and dates.",
+    "Built the React chat interface, and wrote the design and handover documents.",
 ];
 
-const RESEARCH: &[Point] = &[
-    ("Parallel search", "One search can stop too early at a pin that only looks closest, so several run at once from different starting points.", &["C++", "Multithreading"]),
-    ("Sharing out the work", "Wrote a static version and a dynamic one, where threads pick up the next starting point as they finish.", &["Atomics"]),
-    ("Result", "The parallel versions ran 1.7 to 2 times faster than the sequential one.", &["Benchmarks"]),
+const RESEARCH: &[&str] = &[
+    "Wrote parallel search for Navigable Small World graphs, where each point links to some of its neighbours and a search hops closer one point at a time.",
+    "Ran several searches at once from different starting points, because a single one can stop too early at a point that only looks closest.",
+    "Wrote a static version and a dynamic one, where threads pick up the next starting point as they finish.",
+    "The parallel versions ran 1.7 to 2 times faster than the sequential one.",
 ];
 
 fn work() -> impl IntoView {
     view! {
         <h1>"Work"</h1>
-        {job("July 2025 to now", true, "Goldman Sachs", "Data Engineer, Bengaluru", DATA_ENGINEER, ())}
-        {job("May to July 2024", false, "Goldman Sachs", "ML Intern, Bengaluru", ML_INTERN, ())}
-        {job("August to December 2023", false, "IIT Hyderabad", "Undergraduate research with Dr. Sathya Peri", RESEARCH, view! {
-            <p class="about">"Finding the closest match in a big set of points is slow if you check them all. A Navigable Small World graph links each point to some of its neighbours, so a search can hop from pin to pin and always move closer. " {link("https://github.com/anudeep512/NSW-Parallelisation", "Code, report and poster")}</p>
+        {job("July 2025 to now", true, "Goldman Sachs", "Data Engineer, Bengaluru", "Java, Python, SQL, Kafka, Flink, Avro, SingleStore, Snowflake, Vert.x, React", DATA_ENGINEER, ())}
+        {job("May to July 2024", false, "Goldman Sachs", "ML Intern, Bengaluru", "Python, Rasa, spaCy, React", ML_INTERN, ())}
+        {job("August to December 2023", false, "IIT Hyderabad", "Undergraduate research with Dr. Sathya Peri", "C++, multithreading, atomics", RESEARCH, view! {
+            <p class="more">{link("https://github.com/anudeep512/NSW-Parallelisation", "Code, report and poster")}</p>
             {figure!(1, "search", "Four searches at once", "Press anywhere on the board to move the flag", "4 threads ready")}
         })}
     }
@@ -237,7 +243,7 @@ pub fn html(page: &Page, version: &str) -> String {
                         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5a8.7 8.7 0 1 0 10.7 10.7z"/></svg>
                     </button>
                 </header>
-                <main>{content}</main>
+                <main class=home_page.then_some("home")>{content}</main>
             </body>
         </html>
     };
