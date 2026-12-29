@@ -1,6 +1,6 @@
 # Portfolio
 
-The portfolio site of Anudeep Rao, live at <https://anudeep512.github.io/portfolio/>.
+The portfolio site of Anudeep Rao Perala, live at <https://anudeep512.github.io/portfolio/>.
 
 - `src/` writes the pages with Leptos. The words are in `src/pages.rs`.
 - `figures/figures.mjs` draws the machines, one function each, on top of the [Anatomy](https://github.com/wheresryan22/anatomy) kit in `figures/kit` (MIT). `figures/bench.mjs` is the small layer in between.

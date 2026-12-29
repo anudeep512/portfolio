@@ -8,16 +8,17 @@ pub struct Page {
 }
 
 pub const ALL: &[Page] = &[
-    Page { name: "Home", path: "", about: "Anudeep Rao, data engineer in Bengaluru. Streaming and large-scale analytics pipelines." },
-    Page { name: "Projects", path: "projects", about: "Projects by Anudeep Rao, each with a working drawing of what is inside." },
-    Page { name: "Work", path: "work", about: "Where Anudeep Rao has worked." },
-    Page { name: "Blog", path: "blog", about: "Writing by Anudeep Rao." },
+    Page { name: "Home", path: "", about: "Anudeep Rao Perala, data engineer in Bengaluru. Streaming and large-scale analytics pipelines." },
+    Page { name: "Projects", path: "projects", about: "Projects by Anudeep Rao Perala, each with a working drawing of what is inside." },
+    Page { name: "Work", path: "work", about: "Where Anudeep Rao Perala has worked." },
+    Page { name: "Blog", path: "blog", about: "Writing by Anudeep Rao Perala." },
 ];
 
 /// Links are relative, so the site works both under /portfolio/ and on its own domain.
 pub fn root(page: &Page) -> &'static str { if page.path.is_empty() { "./" } else { "../" } }
 
-fn link(href: &'static str, text: &'static str) -> impl IntoView { view! { <a href=href>{text}</a> } }
+/// Links in the text open in a new tab. The menu stays in the same one.
+fn link(href: &'static str, text: &'static str) -> impl IntoView { view! { <a href=href target="_blank" rel="noopener">{text}</a> } }
 
 macro_rules! icon { ($name:literal) => { include_str!(concat!("icons/", $name, ".svg")) }; }
 
@@ -73,7 +74,7 @@ fn fact(icon: &'static str, text: impl IntoView) -> impl IntoView {
 fn home() -> impl IntoView {
     view! {
         <section class="hero">
-            <h1>"Anudeep Rao"</h1>
+            <h1>"Anudeep Rao Perala"</h1>
             <ul class="find">
                 <li>{fact(icon!("role"), view! { "Data Engineer @ "<b>"Goldman Sachs"</b> })}</li>
                 <li>
@@ -101,6 +102,15 @@ fn home() -> impl IntoView {
             {place(IITH_HOME, "Indian Institute of Technology, Hyderabad", "B.Tech in Computer Science", "2021 to 2025", "CGPA 8.10/10")}
         </section>
         <section class="split">
+            <h2>"Skills"</h2>
+            <div>
+                {SKILLS.iter().map(|(group, skills)| view! {
+                    <h3>{*group}</h3>
+                    <ul class="skills">{skills.iter().map(|(name, icon)| view! { <li class:long={name.len() > 16}><span inner_html=*icon></span>{*name}</li> }).collect_view()}</ul>
+                }).collect_view()}
+            </div>
+        </section>
+        <section class="split">
             <h2>"Scholastic achievements"</h2>
             <div class="places">
                 {place(JEE, "JEE Advanced", "150,000 candidates", "All India Rank 437", "2021")}
@@ -108,15 +118,6 @@ fn home() -> impl IntoView {
                 {place(KVPY, "KVPY", "100,000 students", "All India Rank 689", "2021")}
                 {place(HBCSE, "Indian Olympiad Qualifier in Physics", "20,000 students", "Top 1% in India", "2021")}
                 {place(HBCSE, "Indian Olympiad Qualifier in Chemistry", "20,000 students", "Top 1% in India", "2021")}
-            </div>
-        </section>
-        <section class="split">
-            <h2>"Skills"</h2>
-            <div>
-                {SKILLS.iter().map(|(group, skills)| view! {
-                    <h3>{*group}</h3>
-                    <ul class="skills">{skills.iter().map(|(name, icon)| view! { <li><span inner_html=*icon></span>{*name}</li> }).collect_view()}</ul>
-                }).collect_view()}
             </div>
         </section>
     }
@@ -128,6 +129,7 @@ const SKILLS: &[(&str, &[(&str, &str)])] = &[
     ("Web and services", &[("Vert.x", icon!("vertx")), ("React", icon!("react")), ("Node.js", icon!("nodejs")), ("Express", icon!("express"))]),
     ("Machine learning", &[("PyTorch", icon!("pytorch")), ("TensorFlow", icon!("tensorflow")), ("spaCy", icon!("spacy")), ("Rasa", icon!("rasa")), ("On-device LLMs", icon!("on-device"))]),
     ("AI tools", &[("Claude Code", icon!("claude")), ("Codex", icon!("codex")), ("OpenCode", icon!("opencode")), ("Pi", icon!("pi")), ("Devin", icon!("devin")), ("GitHub Copilot", icon!("copilot"))]),
+    ("CS fundamentals", &[("DSA", icon!("dsa")), ("OS", icon!("os")), ("DBMS", icon!("dbms")), ("Compilers", icon!("compilers")), ("Deep Learning", icon!("deep-learning")), ("Data Mining", icon!("data-mining")), ("Computer Networks", icon!("networks")), ("Software Engineering", icon!("software-engineering")), ("Computer Architecture", icon!("architecture")), ("Topics in Deep Learning", icon!("deep-learning-topics")), ("Foundations of Machine Learning", icon!("machine-learning")), ("Parallel and Concurrent Programming", icon!("parallel"))]),
 ];
 
 /// One project: what it is, how it works and who did it, beside a drawing of its insides.
@@ -246,7 +248,7 @@ addEventListener("storage", e => { if (e.key === "theme") theme(e.newValue === "
 pub fn html(page: &Page, version: &str) -> String {
     let root = root(page);
     let home_page = page.path.is_empty();
-    let title = if home_page { "Anudeep Rao".to_string() } else { format!("{}, Anudeep Rao", page.name) };
+    let title = if home_page { "Anudeep Rao Perala".to_string() } else { format!("{}, Anudeep Rao Perala", page.name) };
     let links = ALL.iter().map(|p| {
         let href = if p.path.is_empty() { root.to_string() } else { format!("{root}{}/", p.path) };
         view! { <a href=href aria-current=(p.path == page.path).then_some("page")>{p.name}</a> }
@@ -292,4 +294,4 @@ pub fn html(page: &Page, version: &str) -> String {
 }
 
 /// About is part of Home now. Old links to it still work.
-pub const ABOUT: &str = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Anudeep Rao</title><meta http-equiv=\"refresh\" content=\"0;url=../\"><link rel=\"canonical\" href=\"../\"></head><body><p><a href=\"../\">About is on the home page</a></p></body></html>\n";
+pub const ABOUT: &str = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Anudeep Rao Perala</title><meta http-equiv=\"refresh\" content=\"0;url=../\"><link rel=\"canonical\" href=\"../\"></head><body><p><a href=\"../\">About is on the home page</a></p></body></html>\n";
