@@ -22,8 +22,12 @@ fn link(href: &'static str, text: &'static str) -> impl IntoView { view! { <a hr
 macro_rules! icon { ($name:literal) => { include_str!(concat!("icons/", $name, ".svg")) }; }
 
 const GOLDMAN: &str = icon!("goldman-sachs");
-const IITH_HOME: &str = r#"<img src="./assets/iit-hyderabad.webp" width="192" height="176" alt="">"#;
-const IITH: &str = r#"<img src="../assets/iit-hyderabad.webp" width="192" height="176" alt="">"#;
+const IITH_HOME: &str = r#"<img src="./assets/iit-hyderabad.webp" width="179" height="192" alt="">"#;
+const IITH: &str = r#"<img src="../assets/iit-hyderabad.webp" width="179" height="192" alt="">"#;
+const JEE: &str = r#"<img src="./assets/jee.webp" width="192" height="85" alt="">"#;
+const NTA: &str = r#"<img src="./assets/nta.webp" width="192" height="191" alt="">"#;
+const KVPY: &str = r#"<img src="./assets/kvpy.webp" width="110" height="88" alt="">"#;
+const HBCSE: &str = r#"<img src="./assets/hbcse.webp" width="164" height="164" alt="">"#;
 
 /// The logo of an employer or school, its name, and the dates on the right.
 fn place(logo: &'static str, name: &'static str, role: impl IntoView, dates: &'static str, more: &'static str) -> impl IntoView {
@@ -55,22 +59,33 @@ function tick() {
   const now = new Date(), gap = 330 + now.getTimezoneOffset(), far = Math.abs(gap);
   const time = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
   const hours = Math.floor(far / 60) + (far % 60 ? ":" + String(far % 60).padStart(2, "0") : "");
-  clock.textContent = time + " // " + (gap ? hours + (far === 60 ? " hr " : " hrs ") + (gap > 0 ? "ahead of you" : "behind you") : "same time as you");
+  clock.firstChild.textContent = time;
+  clock.lastChild.textContent = " // " + (gap ? hours + (far === 60 ? " hr " : " hrs ") + (gap > 0 ? "ahead of you" : "behind you") : "same time as you");
   setTimeout(tick, 60000 - now % 60000 + 50);
 }
 tick();"##;
+
+/// One line about me: an icon in a tile and its text.
+fn fact(icon: &'static str, text: impl IntoView) -> impl IntoView {
+    view! { <span class="fact"><span class="tile" inner_html=icon></span><span>{text}</span></span> }
+}
 
 fn home() -> impl IntoView {
     view! {
         <section class="hero">
             <h1>"Anudeep Rao"</h1>
-            <p class="intro">"I'm a data engineer at Goldman Sachs in Bengaluru. I build streaming and large-scale analytics pipelines, mostly in Java and Python."</p>
-            <p class="find">
-                {link("https://github.com/anudeep512", "GitHub")}
-                {link("https://www.linkedin.com/in/anudeep-rao-perala", "LinkedIn")}
-                {link("mailto:peralaanudeeprao@gmail.com", "E-Mail")}
-            </p>
-            <p class="where">"Bengaluru, India "<span id="clock">"UTC+5:30"</span></p>
+            <ul class="find">
+                <li>{fact(icon!("role"), view! { "Data Engineer @ "<b>"Goldman Sachs"</b> })}</li>
+                <li>
+                    {fact(icon!("pin"), "Bengaluru, India")}
+                    {fact(icon!("clock"), view! { <span id="clock"><span>"UTC+5:30"</span><i></i></span> })}
+                </li>
+                <li>
+                    {fact(icon!("github"), link("https://github.com/anudeep512", "GitHub"))}
+                    {fact(icon!("linkedin"), link("https://www.linkedin.com/in/anudeep-rao-perala", "LinkedIn"))}
+                    {fact(icon!("mail"), link("mailto:peralaanudeeprao@gmail.com", "E-Mail"))}
+                </li>
+            </ul>
             <script inner_html=CLOCK></script>
         </section>
         <section class="split">
@@ -78,13 +93,22 @@ fn home() -> impl IntoView {
             <div>
                 <p>"Data Engineer at Goldman Sachs with a B.Tech in Computer Science from IIT Hyderabad, designing and building high-throughput real-time and large-scale analytics pipelines with Java, Python, Apache Flink, Apache Kafka, Snowflake and SingleStore."</p>
                 <p>"Built Kafka streaming pipelines and a Python framework for analytics. Foundation in NLP, deep learning and parallel programming."</p>
-                <p>"At IIT Hyderabad I was a teaching assistant for Introduction to Programming. I got All India Rank 437 in JEE Advanced and 689 in KVPY, both in 2021."</p>
                 <p>"Diving deep into topics that I like. In my free time I mostly play video games."</p>
             </div>
         </section>
         <section class="split">
             <h2>"Education"</h2>
             {place(IITH_HOME, "Indian Institute of Technology, Hyderabad", "B.Tech in Computer Science", "2021 to 2025", "CGPA 8.10/10")}
+        </section>
+        <section class="split">
+            <h2>"Scholastic achievements"</h2>
+            <div class="places">
+                {place(JEE, "JEE Advanced", "150,000 candidates", "All India Rank 437", "2021")}
+                {place(NTA, "JEE Mains", "2.2 million candidates", "All India Rank 1493", "2021")}
+                {place(KVPY, "KVPY", "100,000 students", "All India Rank 689", "2021")}
+                {place(HBCSE, "Indian Olympiad Qualifier in Physics", "20,000 students", "Top 1% in India", "2021")}
+                {place(HBCSE, "Indian Olympiad Qualifier in Chemistry", "20,000 students", "Top 1% in India", "2021")}
+            </div>
         </section>
         <section class="split">
             <h2>"Skills"</h2>
@@ -103,7 +127,7 @@ const SKILLS: &[(&str, &[(&str, &str)])] = &[
     ("Data", &[("Flink", icon!("flink")), ("Kafka", icon!("kafka")), ("Avro", icon!("avro")), ("Snowflake", icon!("snowflake")), ("SingleStore", icon!("singlestore")), ("PostgreSQL", icon!("postgresql"))]),
     ("Web and services", &[("Vert.x", icon!("vertx")), ("React", icon!("react")), ("Node.js", icon!("nodejs")), ("Express", icon!("express"))]),
     ("Machine learning", &[("PyTorch", icon!("pytorch")), ("TensorFlow", icon!("tensorflow")), ("spaCy", icon!("spacy")), ("Rasa", icon!("rasa")), ("On-device LLMs", icon!("on-device"))]),
-    ("AI tools", &[("Claude Code", icon!("claude")), ("Devin", icon!("devin")), ("GitHub Copilot", icon!("copilot"))]),
+    ("AI tools", &[("Claude Code", icon!("claude")), ("Codex", icon!("codex")), ("OpenCode", icon!("opencode")), ("Pi", icon!("pi")), ("Devin", icon!("devin")), ("GitHub Copilot", icon!("copilot"))]),
 ];
 
 /// One project: what it is, how it works and who did it, beside a drawing of its insides.
