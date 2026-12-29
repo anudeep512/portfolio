@@ -3,19 +3,16 @@
 The portfolio site of Anudeep Rao, live at <https://anudeep512.github.io/portfolio/>.
 
 - `src/` writes the pages with Leptos. The words are in `src/pages.rs`.
-- `drawing/` is the 3D building: a WebGL2 renderer in Rust, compiled to WebAssembly. The furniture of each floor is in `drawing/src/building.rs`.
-- `assets/` holds the styles, fonts and page script, plus the built renderer (`drawing.js`, `drawing_bg.wasm`).
-- `index.html` and the `about`, `projects`, `work` and `blog` folders are built files. Edit `src/pages.rs` instead.
+- `figures/figures.mjs` draws the machines, one function each, on top of the [Anatomy](https://github.com/wheresryan22/anatomy) kit in `figures/kit` (MIT). `figures/bench.mjs` is the small layer in between.
+- `assets/figures.js` makes them work, and `assets/figures.css` colours them.
+- `index.html`, the page folders and `assets/data.js` are built files. `about/` only forwards old links to Home.
 
 ## Building
 
-    rustup target add wasm32-unknown-unknown
-    cargo install wasm-bindgen-cli --version 0.2.131
-    npm install -g binaryen
-    tools/build.sh
+    tools/build.sh                # needs Node and Rust
     python3 -m http.server 8000   # then open http://localhost:8000
 
-`cargo test --workspace` checks the pages and the building's geometry.
+Run `cargo test` after a build to check the pages.
 
 ## Hosting
 

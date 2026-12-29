@@ -1,0 +1,40 @@
+/* The machines. Names starting with iso- and tb- come from the Anatomy kit (figures/kit), the fills are this site's. */
+.iso-svg { display: block; width: 100%; height: auto; overflow: visible;
+  --hi: #1f2126; --mid: #7f838a; --lo: #adb1b5; --faint: #d0d3d4; --body: #fcfcfb; --top: #fff;
+  --s0: #d5d8d9; --s1: #e0e2e2; --s2: #eaebeb; --s3: #f3f4f3; --red: #d8351a }
+.iso-svg path, .iso-svg circle { vector-effect: non-scaling-stroke }
+.iso-svg .red-solid { --hi: #6d1405; --mid: #8c1d0a; --lo: #8c1d0a; --body: #d8351a; --top: #ee5a3c; --s0: #a92410; --s1: #b92a13; --s2: #c93016; --s3: #d8351a }
+.iso-fill { fill: var(--body); stroke: none }
+.iso-shade, .iso-top { stroke: none }
+.iso-shade[data-shade="0"] { fill: var(--s0) } .iso-shade[data-shade="1"] { fill: var(--s1) }
+.iso-shade[data-shade="2"] { fill: var(--s2) } .iso-shade[data-shade="3"] { fill: var(--s3) }
+.iso-top { fill: var(--top) }
+.iso-halo { fill: #7d8380; stroke: none; opacity: .13 }
+.iso-line { fill: none; stroke: var(--lo); stroke-width: .7px; stroke-linecap: round; stroke-linejoin: round }
+.iso-line[data-tone=hi] { stroke: var(--hi); stroke-width: 1px }
+.iso-line[data-tone=mid] { stroke: var(--mid) }
+.iso-line[data-tone=faint] { stroke: var(--faint) }
+.iso-dots circle { fill: var(--hi); stroke: none; opacity: .35 }
+.iso-dots[data-tone=hi] circle { opacity: .85 } .iso-dots[data-tone=faint] circle { opacity: .15 }
+.iso-face-text { fill: var(--mid); font-family: Lettering, sans-serif; letter-spacing: .03em }
+.iso-face-text[data-tone=hi] { fill: var(--hi) }
+.iso-face-text[data-tone=lo], .iso-face-text[data-tone=faint] { fill: var(--lo) }
+.iso-face-text.on-ink, .iso-face-text.on-hot { fill: #fff } .iso-face-text.dim { fill: #a9afb6 }
+.tb-body { fill: var(--s2); stroke: none } .tb-shine { fill: var(--top); stroke: none } .tb-shade { fill: var(--s0); stroke: none }
+.tb-ring { fill: none; stroke: var(--lo); stroke-width: .45px }
+.f-ink { fill: #26292f } .f-crt { fill: #181b20 } .f-hot { fill: var(--red) } .f-face { fill: #fff } .f-grey { fill: #c3c8ca }
+.f-sky { fill: #e6e9ea } .f-belt { fill: #dfe2e2 } .f-screen { fill: #f6f7f6 } .f-flap { fill: #f6f6f3 } .f-glass { fill: #26292f; opacity: .14 }
+.f-mark { fill: var(--red); opacity: .2 } .f-lamp { fill: #d9dcdc }
+.f-tape { fill: #fff; stroke: var(--mid); stroke-width: .6px } .f-shade { fill: var(--s0) } .f-hit { fill: transparent }
+.moving { will-change: transform }
+.draw .key { cursor: pointer } .draw .key:focus { outline: none } .draw .key:focus-visible { outline: 2px solid #c42c13; outline-offset: 2px }
+@media (hover: hover) { .draw .key:hover { --body: #fff; --s3: #fff; --lo: #7f838a } .draw .red-solid.key:hover { --body: #e8452a; --s3: #e8452a } }
+[data-key], [data-hit] { cursor: pointer } [data-key] + text { pointer-events: none }
+.key.on { --top: #ffe3dc; --hi: #a92410 }
+[data-row].done { fill: #f9d9d1 }
+.arm { fill: none; stroke: var(--red); stroke-width: 4px; stroke-linecap: round }
+.iso-face-text.noise { fill: #a9afb6 } .iso-face-text { pointer-events: none; user-select: none }
+.lamp.off { opacity: 0 } .thread.busy { stroke: var(--red); stroke-width: 1.6px }
+.lamp.ok .f-lamp { fill: #26292f } .lamp.bad .f-lamp { fill: var(--red) }
+.cell.bad { fill: var(--red) }
+.trail { fill: none; stroke: var(--red); stroke-width: 2.4px; stroke-linejoin: round; stroke-linecap: round }

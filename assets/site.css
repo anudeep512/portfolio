@@ -1,97 +1,72 @@
 @font-face { font-family: Lettering; src: url(lettering.woff2) format("woff2"); font-display: swap }
 @font-face { font-family: Instrument; src: url(instrument.woff2) format("woff2"); font-weight: 400 700; font-display: swap }
+@view-transition { navigation: auto }
 
-:root { --paper: #f3f4f3; --ink: #1f2126; --text: #35383e; --quiet: #5d6168; --rule: #b9bdbf; --red: #c42c13; --edge: 1.25rem }
+:root { --paper: #f3f4f3; --sheet: #fbfbfa; --ink: #1f2126; --text: #35383e; --quiet: #5d6168; --rule: #b9bdbf; --red: #c42c13; --side: clamp(1.1rem, 4vw, 4.5rem) }
 * { box-sizing: border-box; margin: 0 }
-html { background: var(--paper); color: var(--text); font: clamp(1.0625rem, .75rem + .35vw, 1.5rem)/1.6 Instrument, system-ui, sans-serif }
+html { background: var(--paper); color: var(--text); font: clamp(1.0625rem, .8rem + .3vw, 1.4rem)/1.6 Instrument, system-ui, sans-serif }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: var(--red) }
 a:hover { color: var(--red) }
-a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px }
-h1, h2, .name, nav { font-family: Lettering, Instrument, sans-serif; font-weight: 400; color: var(--ink); line-height: 1.1 }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px }
+h1, h2, .name, nav, figcaption, .panel { font-family: Lettering, Instrument, sans-serif; font-weight: 400 }
+h1, h2, .name, nav { color: var(--ink); line-height: 1.1 }
 
-#drawing { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .3s }
-#drawing.drawn { opacity: 1 }
-
-/* The page is laid out like a drawing sheet: a border line, a column for names, the drawing at the right. */
-#page { position: relative; min-height: 100vh; min-height: 100svh; padding: 0 var(--edge);
-  display: grid; grid-template: auto 1fr / 13.5rem minmax(0, 29rem) minmax(0, 1fr) }
-#page::before { content: ""; position: fixed; inset: var(--edge); border: 1px solid var(--ink); pointer-events: none; z-index: 2 }
-/* Text scrolling past the border line is hidden, so the margin of the sheet stays empty. */
-#page::after { content: ""; position: fixed; inset: 0; border: var(--edge) solid var(--paper); pointer-events: none; z-index: 1 }
-
-header { grid-area: 1 / 1; padding: 3.5rem 1.75rem 0; position: sticky; top: 0 }
-.name { font-size: 1.6rem }
-.name a { text-decoration: none }
-.to-menu { display: none }
-
-nav { grid-area: 2 / 1; position: sticky; top: 7.5rem; align-self: start; padding-top: 2.25rem }
-nav a { display: block; padding: .62rem 1.75rem; font-size: 1.3rem; text-decoration: none; position: relative }
+header { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: stretch; padding: 0 var(--side); background: var(--paper); border-bottom: 1px solid var(--ink) }
+.name { align-self: center; font-size: 1.25rem; text-decoration: none }
+nav { display: flex; margin-right: -1rem }
+nav a { padding: 1.05rem 1rem; font-size: 1.15rem; text-decoration: none; position: relative }
 nav a[aria-current] { color: var(--red) }
-/* A cut-line marker beside the open section. */
-nav a[aria-current]::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.15rem; height: 2px; background: currentColor }
+nav a[aria-current]::after { content: ""; position: absolute; inset: auto 1rem -1px; height: 3px; background: currentColor }
 
-main { grid-area: 1 / 2 / 3 / 3; padding: 3.3rem 2.5rem 6rem; border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); background: var(--paper) }
-main h1 { font-size: 2.6rem; margin-bottom: 1.75rem }
-main h2 { font-size: 1.5rem; margin-bottom: .5rem }
-main p + p { margin-top: .9rem }
-main p + h2, main dl + h2 { margin-top: 2.5rem }
-main section + section { margin-top: 2.25rem; padding-top: 2.25rem; border-top: 1px solid var(--rule) }
-main .facts { color: var(--quiet); margin: -.15rem 0 .8rem }
-main .facts + p { margin-top: 0 }
-main ul { list-style: none; padding: 0 }
-main li + li { margin-top: .6rem }
-main dt { color: var(--quiet) }
-main dd { margin: 0 0 .7rem; color: var(--ink) }
+main { padding: 0 var(--side) 5rem; max-width: 118rem; margin: auto }
+main > h1 { font-size: clamp(2.6rem, 5vw, 4.5rem); padding-top: 3.5rem }
+.lead { font-size: 1.15rem; max-width: 38rem; margin: .9rem 0 3rem }
+h2 { font-size: 1.7rem; margin-bottom: .5rem; text-wrap: balance }
+p + p { margin-top: .9rem }
+.facts { color: var(--quiet); margin-bottom: 1rem }
+.facts + p { margin-top: 0 }
+ul { list-style: none; padding: 0 }
+li + li { margin-top: .7rem }
 
-figure { grid-area: 1 / 3 / 3 / 4; position: sticky; top: 0; height: 100vh; height: 100svh; padding: 3rem 1.5rem 2.75rem; display: flex; flex-direction: column }
-#frame { flex: 1; min-height: 0 }
-figcaption { max-width: 30rem; margin: 0 auto; padding-top: 1rem; font-size: .95rem; line-height: 1.5; color: var(--quiet); text-align: center; text-wrap: balance }
+/* Every drawing sits on a sheet with its number and title above it and a live reading below. */
+figure { background: var(--sheet); border: 1px solid var(--ink); display: flex; flex-direction: column; min-width: 0; contain: content }
+figcaption, .panel { display: flex; justify-content: space-between; gap: .3rem 1.5rem; padding: .7rem 1rem; line-height: 1.35; color: var(--quiet) }
+figcaption span:last-child, output { color: var(--ink) }
+.panel { margin-top: auto; border-top: 1px solid var(--rule); font-size: .95rem }
+output { text-align: right; font-variant-numeric: tabular-nums; min-width: 12em }
+.draw { position: relative; padding: 0 .5rem; user-select: none; -webkit-user-select: none }
+.draw svg + svg { position: absolute; inset: 0 .5rem auto; width: calc(100% - 1rem); pointer-events: none }
+button { font: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .25em; text-decoration-thickness: 1px }
 
-#page[data-section=home] { grid-template-columns: 13.5rem minmax(0, 22rem) minmax(0, 1fr) }
-[data-section=home] header { grid-column: 1 / 3; position: static; padding: 13vh 1.75rem 0 clamp(1.75rem, 5vw, 5rem) }
-[data-section=home] .name { white-space: nowrap; font-size: clamp(3rem, 5.6vw, 5.25rem); line-height: 1; letter-spacing: -.01em }
-.intro { text-wrap: balance; max-width: 25rem; margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.5 }
-[data-section=home] nav { grid-column: 1 / 3; position: static; padding-top: 6vh }
-[data-section=home] nav a { padding-left: clamp(1.75rem, 5vw, 5rem); font-size: 1.6rem; width: max-content; padding-right: 2rem }
-[data-section=home] nav a[aria-current]::before { width: clamp(1.1rem, 3.6vw, 3.9rem) }
-.over #page { cursor: pointer }
-@media (min-height: 44rem) and (min-width: 68.01rem) and (min-aspect-ratio: 1) {
-  /* With room to spare, the note moves under the menu and the building takes the full height. */
-  [data-section=home] figure { position: static; padding-bottom: 3rem }
-  [data-section=home] figcaption { position: absolute; left: calc(var(--edge) + clamp(1.75rem, 5vw, 5rem)); bottom: 3.25rem; max-width: 24rem; margin: 0; text-align: left }
+.hero, .how, .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 1.5rem clamp(1.5rem, 3.5vw, 4.5rem) }
+.hero { align-items: center; padding: 2rem 0 1.5rem; min-height: calc(100svh - 4rem) }
+.hero h1 { font-size: clamp(3.2rem, 6vw, 7rem); line-height: .95; letter-spacing: -.01em }
+.hero .draw svg { max-height: calc(100svh - 14rem) }
+.intro { margin-top: 1.6rem; font-size: 1.2rem; line-height: 1.5; max-width: 26rem }
+.find { display: flex; gap: 1.5rem; margin-top: 1.4rem }
+.how { padding-bottom: 3.5rem } .how p { grid-column: 2; max-width: 44rem; font-size: 1.1rem }
+
+.split, .project { border-top: 1px solid var(--ink); padding: 2.75rem 0 3.25rem }
+.split > :last-child { max-width: 44rem }
+.project { display: grid; gap: 1.5rem clamp(1.5rem, 3.5vw, 4.5rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); align-items: start }
+main > h1 + section { margin-top: 2.5rem }
+/* Drawings far down the page cost nothing until they are close to the screen. */
+.project { content-visibility: auto; contain-intrinsic-size: auto 40rem }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 2rem }
+dt { color: var(--quiet) } dd { margin: 0; color: var(--ink) }
+
+@media (max-width: 64rem) {
+  .hero, .how, .project, .split { grid-template-columns: minmax(0, 1fr) }
+  .hero { min-height: 0; padding-top: 2.5rem }
+  .hero .draw svg { max-height: none }
+  .how p { grid-column: 1 }
 }
-nav a.under { color: var(--red) }
-
-@media (max-width: 68rem), (max-aspect-ratio: 1) {
-  :root { --edge: .6rem }
-  #page { display: flex; flex-direction: column }
-  header, [data-section=home] header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 1.5rem 1.15rem 0; position: static }
-  .name { font-size: 1.35rem }
-  .to-menu { display: block; padding: .5rem; margin: -.5rem; font-family: Lettering, sans-serif; font-size: 1.15rem; text-decoration: none; color: var(--ink) }
-  figure { position: static; height: 48vh; height: 48svh; padding: .5rem .75rem .9rem }
-  figcaption { font-size: .9rem; line-height: 1.4; padding: .5rem .4rem 0 }
-  main { position: relative; border: 0; border-top: 1px solid var(--ink); margin: 0 1px; padding: 2rem 1.15rem 3rem; flex: 1 }
-  nav, [data-section=home] nav { position: relative; top: 0; align-self: stretch; order: 1; margin: 0 1px; padding: .8rem 0 1.6rem; background: var(--paper); border-top: 1px solid var(--ink) }
-  nav a, [data-section=home] nav a { padding: .7rem 1.15rem; width: auto; font-size: 1.35rem }
-  [data-section=home] nav a[aria-current]::before, nav a[aria-current]::before { width: .75rem }
-
-  [data-section=home] .to-menu { display: none }
-  [data-section=home] .name { font-size: 2.6rem }
-  .intro { grid-column: 1; margin-top: .6rem; font-size: 1.05rem; line-height: 1.45 }
-  [data-section=home] figure { flex: 1; height: auto; min-height: 17rem }
-  [data-section=home] nav { display: grid; grid-template-columns: 1fr 1fr; padding: .4rem 0 .9rem }
-  [data-section=home] nav a { padding-block: .55rem; font-size: 1.25rem }
-  [data-section=home] nav a[aria-current] { grid-column: 1 / 3 }
+@media (max-width: 36rem) {
+  header .name { display: none }
+  nav { margin: 0 -.6rem; flex: 1; justify-content: space-between } nav a { padding: 1rem .6rem } nav a[aria-current]::after { inset-inline: .6rem }
+  figure { margin-inline: calc(var(--side) * -1); border-inline: 0 }
+  .project { margin-inline: calc(var(--side) * -1); padding-inline: var(--side) } .split { row-gap: .4rem }
+  .draw { padding: 0 } .draw svg + svg { inset: 0 0 auto; width: 100% }
+  .panel { flex-direction: column } output { text-align: left }
+  dl { grid-template-columns: 1fr; gap: 0 } dd { margin-bottom: .7rem }
 }
-/* Small screens that are wider than tall: words on the left, drawing on the right. */
-@media (max-width: 68rem) and (min-aspect-ratio: 1) {
-  #page[data-section=home] { display: grid; grid-template: auto 1fr / 45% 1fr }
-  [data-section=home] header, [data-section=home] nav { grid-column: 1 }
-  [data-section=home] .intro { font-size: .95rem }
-  [data-section=home] figure { grid-area: 1 / 2 / 3 / 3; height: 100svh; min-height: 0 }
-  [data-section=home] nav { border: 0; background: none; align-self: end }
-  [data-section=home] figcaption { display: none }
-  figure { height: 80svh }
-}
-@media (prefers-reduced-motion: reduce) { #drawing { transition: none } }
-@media (max-height: 40rem) and (max-aspect-ratio: 1) { [data-section=home] figcaption { display: none } [data-section=home] figure { min-height: 12rem } }
