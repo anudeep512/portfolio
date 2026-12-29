@@ -12,6 +12,8 @@ The portfolio site of Anudeep Rao, live at <https://anudeep512.github.io/portfol
     tools/build.sh                # needs Node and Rust
     python3 -m http.server 8000   # then open http://localhost:8000
 
+Styles and scripts are loaded with a `?v=` that changes when they do, so always finish an edit with `tools/build.sh`.
+
 Run `cargo test` after a build to check the pages.
 
 ## Hosting

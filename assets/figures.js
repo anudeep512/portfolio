@@ -1,6 +1,7 @@
 // Sets the machines moving. The pages read fine without this file; the drawings are already in the HTML.
 // Nothing runs until a machine is on screen, and each one stops as soon as it has nothing left to do.
-import { PHOTOS, GRID, NODES, EDGES } from "./data.js"; // written by figures/build.mjs
+// Written by figures/build.mjs. It is loaded with the same version as this file, so the two always match.
+const { PHOTOS, GRID, NODES, EDGES } = await import("./data.js" + new URL(import.meta.url).search);
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
