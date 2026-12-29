@@ -84,6 +84,7 @@ fn home() -> impl IntoView {
                 <li>
                     {fact(icon!("github"), link("https://github.com/anudeep512", "GitHub"))}
                     {fact(icon!("linkedin"), link("https://www.linkedin.com/in/anudeep-rao-perala", "LinkedIn"))}
+                    {fact(icon!("x"), link("https://x.com/anudeep__512", "X"))}
                     {fact(icon!("mail"), link("mailto:peralaanudeeprao@gmail.com", "E-Mail"))}
                 </li>
             </ul>

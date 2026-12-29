@@ -3,7 +3,7 @@
 
 :root { --font: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; --side: clamp(1.1rem, 4vw, 4.5rem); --tab: #c42c13;
   color-scheme: dark; --paper: #0e0f11; --sheet: #15171a; --ink: #eceded; --text: #c3c6ca; --quiet: #8f949b; --rule: #2d3035; --line: #565b62; --red: #ff6a4d }
-:root[data-theme=light] { color-scheme: light; --paper: #f3f4f3; --sheet: #fbfbfa; --ink: #1f2126; --text: #35383e; --quiet: #5d6168; --rule: #b9bdbf; --line: #1f2126; --red: #c42c13 }
+:root[data-theme=light] { color-scheme: only light; --paper: #f3f4f3; --sheet: #fbfbfa; --ink: #1f2126; --text: #35383e; --quiet: #5d6168; --rule: #b9bdbf; --line: #1f2126; --red: #c42c13 }
 * { box-sizing: border-box; margin: 0 }
 html { background: var(--paper); color: var(--text); font: clamp(.95rem, .82rem + .18vw, 1.2rem)/1.65 var(--font); font-variant-ligatures: none }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: var(--red) }
