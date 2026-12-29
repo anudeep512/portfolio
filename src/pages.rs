@@ -101,6 +101,15 @@ fn home() -> impl IntoView {
             {place(IITH_HOME, "Indian Institute of Technology, Hyderabad", "B.Tech in Computer Science", "2021 to 2025", "CGPA 8.10/10")}
         </section>
         <section class="split">
+            <h2>"Skills"</h2>
+            <div>
+                {SKILLS.iter().map(|(group, skills)| view! {
+                    <h3>{*group}</h3>
+                    <ul class="skills">{skills.iter().map(|(name, icon)| view! { <li class:long={name.len() > 16}><span inner_html=*icon></span>{*name}</li> }).collect_view()}</ul>
+                }).collect_view()}
+            </div>
+        </section>
+        <section class="split">
             <h2>"Scholastic achievements"</h2>
             <div class="places">
                 {place(JEE, "JEE Advanced", "150,000 candidates", "All India Rank 437", "2021")}
@@ -108,15 +117,6 @@ fn home() -> impl IntoView {
                 {place(KVPY, "KVPY", "100,000 students", "All India Rank 689", "2021")}
                 {place(HBCSE, "Indian Olympiad Qualifier in Physics", "20,000 students", "Top 1% in India", "2021")}
                 {place(HBCSE, "Indian Olympiad Qualifier in Chemistry", "20,000 students", "Top 1% in India", "2021")}
-            </div>
-        </section>
-        <section class="split">
-            <h2>"Skills"</h2>
-            <div>
-                {SKILLS.iter().map(|(group, skills)| view! {
-                    <h3>{*group}</h3>
-                    <ul class="skills">{skills.iter().map(|(name, icon)| view! { <li><span inner_html=*icon></span>{*name}</li> }).collect_view()}</ul>
-                }).collect_view()}
             </div>
         </section>
     }
@@ -128,6 +128,7 @@ const SKILLS: &[(&str, &[(&str, &str)])] = &[
     ("Web and services", &[("Vert.x", icon!("vertx")), ("React", icon!("react")), ("Node.js", icon!("nodejs")), ("Express", icon!("express"))]),
     ("Machine learning", &[("PyTorch", icon!("pytorch")), ("TensorFlow", icon!("tensorflow")), ("spaCy", icon!("spacy")), ("Rasa", icon!("rasa")), ("On-device LLMs", icon!("on-device"))]),
     ("AI tools", &[("Claude Code", icon!("claude")), ("Codex", icon!("codex")), ("OpenCode", icon!("opencode")), ("Pi", icon!("pi")), ("Devin", icon!("devin")), ("GitHub Copilot", icon!("copilot"))]),
+    ("CS fundamentals", &[("DSA", icon!("dsa")), ("OS", icon!("os")), ("DBMS", icon!("dbms")), ("Compilers", icon!("compilers")), ("Deep Learning", icon!("deep-learning")), ("Data Mining", icon!("data-mining")), ("Computer Networks", icon!("networks")), ("Software Engineering", icon!("software-engineering")), ("Computer Architecture", icon!("architecture")), ("Topics in Deep Learning", icon!("deep-learning-topics")), ("Foundations of Machine Learning", icon!("machine-learning")), ("Parallel and Concurrent Programming", icon!("parallel"))]),
 ];
 
 /// One project: what it is, how it works and who did it, beside a drawing of its insides.

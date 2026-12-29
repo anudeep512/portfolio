@@ -72,6 +72,8 @@ main > h1 + section { margin-top: 2.5rem }
 .split .place h3 { font-size: 1.2rem; margin: 0 }
 .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: .9rem 1rem; margin-top: 1rem }
 .skills li { display: flex; align-items: center; gap: .75rem; margin: 0; white-space: nowrap }
+/* A long name takes two columns, so the rest stay in line. */
+.skills .long { grid-column: span 2 }
 .skills span { display: flex; color: var(--ink) } .skills svg { width: 1.5rem; height: 1.5rem }
 
 /* Work: the logos hang on a line, and each job is a plain list. */
