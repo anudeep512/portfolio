@@ -114,8 +114,7 @@ main > h1.hello { font-size: clamp(1.5rem, 2.6vw, 2.4rem); line-height: 1.3 }
 .covers img { display: block; width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover; border-radius: .5rem; background: var(--sheet); outline: 1px solid var(--rule); outline-offset: -1px }
 .covers h3 { font-size: .95rem; line-height: 1.35; margin: .8rem 0 .3rem }
 .covers p { margin: 0; font-size: .8rem; line-height: 1.5; color: var(--quiet) }
-.picks ol { list-style: none; counter-reset: rank } .picks ol li { counter-increment: rank }
-.picks ol h3::before { content: counter(rank) ". " }
+.picks ol { list-style: none }
 .shelf { border-top: 1px solid var(--line); padding: 2.75rem 0 3.25rem }
 
 @media (max-width: 64rem) {

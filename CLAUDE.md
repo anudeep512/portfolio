@@ -1,6 +1,6 @@
 # Portfolio of Anudeep Rao Perala
 
-A personal site, live at <https://anudeep512.github.io/portfolio/>. It has 5 pages: Home, Projects, Work, Games and Blog. A Rust program writes them as plain HTML. The drawings are SVG made at build time, and a small script moves them.
+A personal site, live at <https://anudeep512.com>. It has 5 pages: Home, Projects, Work, Games and Blog. A Rust program writes them as plain HTML. The drawings are SVG made at build time, and a small script moves them.
 
 Keep this file true. When a change makes a line here wrong, fix the line in the same change.
 
@@ -24,7 +24,7 @@ GitHub Pages serves the root of `main` with no build step. So:
 
 - **The built files are committed.** `index.html`, `projects/`, `work/`, `games/`, `blog/`, `about/`, `assets/data.js` and `assets/pc.json` are written by the build. Never edit them by hand.
 - **Merging to `main` changes the live site** in under a minute. Work on a branch and open a pull request.
-- The site lives under `/portfolio/`, so every address must be relative (`./` from Home, `../` from the other pages).
+- The site is served from the root of `anudeep512.com`. GitHub Pages reads that name from the `CNAME` file, so never delete it: without it the site goes back to `anudeep512.github.io/portfolio/`. Every address in the pages stays relative (`./` from Home, `../` from the other pages), so the site works at both. `tools/check.mjs` serves it under `/portfolio/`, which catches the ones that aren't.
 - Styles, scripts and the tab icon carry `?v=<fingerprint>`, set in `src/main.rs`. It changes with the files, so a browser never mixes a new page with old styles. An edit that skips the build keeps the old fingerprint.
 - Pages lets browsers keep a page for 10 minutes. If a change seems to be missing, do a hard refresh first.
 
@@ -90,7 +90,7 @@ The owner chose these. Don't undo one without asking.
 
 **Work:** logo, employer and role, dates at the right, plain bullet points, then the tools as icons with names. The points were once in boxes and looked cluttered.
 
-**Games:** no "Games" title, as the owner asked. Its one line of text, "I play games in my free time", is the page's `h1`. A bigger title, "Free time is game time", was tried and rejected. Then Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, then My PC: a drawing of the owner's PC that you can turn, beside its parts (`PC` in `src/pages.rs`), then Recents: every completed game as a smaller cover, newest first. Controllers and a keyboard drawn in text characters were tried and removed. So were the game count and an OST links section. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
+**Games:** no "Games" title, as the owner asked. Its one line of text, "I play games in my free time", is the page's `h1`. A bigger title, "Free time is game time", was tried and rejected. Then Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, with no numbers before the names, then My PC: a drawing of the owner's PC that you can turn, beside its parts (`PC` in `src/pages.rs`), then Recents: every completed game as a smaller cover, newest first. Controllers and a keyboard drawn in text characters were tried and removed. So were the game count and an OST links section. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
 
 **Mouse cursor:** a rounded arrow in ink, red over anything you can press. It's plain CSS (`--point` and `--press` in `site.css`), so it costs nothing while moving. Don't replace it with a script that follows the mouse. Anything new that can be pressed needs `cursor: var(--press)`.
 
