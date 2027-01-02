@@ -22,7 +22,7 @@ After any edit: build, `cargo test`, `node tools/check.mjs`, then look at the pi
 
 GitHub Pages serves the root of `main` with no build step. So:
 
-- **The built files are committed.** `index.html`, `projects/`, `work/`, `games/`, `blog/`, `about/` and `assets/data.js` are written by the build. Never edit them by hand.
+- **The built files are committed.** `index.html`, `projects/`, `work/`, `games/`, `blog/`, `about/`, `assets/data.js` and `assets/pads.txt` are written by the build. Never edit them by hand.
 - **Merging to `main` changes the live site** in under a minute. Work on a branch and open a pull request.
 - The site lives under `/portfolio/`, so every address must be relative (`./` from Home, `../` from the other pages).
 - Styles, scripts and the tab icon carry `?v=<fingerprint>`, set in `src/main.rs`. It changes with the files, so a browser never mixes a new page with old styles. An edit that skips the build keeps the old fingerprint.
@@ -35,6 +35,10 @@ GitHub Pages serves the root of `main` with no build step. So:
 | `src/pages.rs` | Every word on the site and the layout of each page |
 | `src/games.rs` | The games on the Games page |
 | `assets/games/` | Their covers. `large/` has the ones at the top of the page |
+| `figures/pads.mjs` | The 3 devices on Games, as distance functions drawn in characters |
+| `assets/pads.txt` | Every frame of them, written by the build. Drawn again only when `pads.mjs` changes |
+| `assets/games.js` | Turns them |
+| `assets/cursor/` | The mouse cursor, drawn by `tools/cursor.mjs` |
 | `src/main.rs` | Writes the files, sets the fingerprint, holds the test |
 | `assets/icon.svg` | The browser tab icon |
 | `src/icons/` | Skill, employer and interface icons. Sources are in `LICENCE.txt` there |
@@ -87,12 +91,14 @@ The owner chose these. Don't undo one without asking.
 
 **Work:** logo, employer and role, dates at the right, plain bullet points, then the tools as icons with names. The points were once in boxes and looked cluttered.
 
-**Games:** Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, then every completed game as a smaller cover, newest first, then OST links. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
+**Games:** one line of text, then Steam and Xbox profiles in icon tiles, as on Home. Then an Xbox controller, a PS5 controller, and a keyboard with a mouse, drawn in text characters and slowly turning. The owner asked for them to move like the ASCII fish on sharik-h.vercel.app: 12 steps a second, a slow float, and characters that scatter in red under the cursor. Then Top 3 and Playing now share one row of 5 big covers, then Recents: every completed game as a smaller cover, newest first. The owner removed the game count and the OST links section. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
+
+**Mouse cursor:** a rounded arrow in ink, red over anything you can press. It's plain CSS (`--point` and `--press` in `site.css`), so it costs nothing while moving. Don't replace it with a script that follows the mouse. Anything new that can be pressed needs `cursor: var(--press)`.
 
 **Links:** links in the text open in a new tab, through `link()` in `src/pages.rs`. The menu stays in the same tab. The email is a link that reads "E-Mail", and the address is never shown as text.
 
 **Speed**
-- Nothing is redrawn unless it is on screen and has something left to do. An earlier version drew a full-window WebGL scene every frame and kept the main thread busy all the time. Don't bring back a permanent animation loop.
+- Nothing is redrawn unless it is on screen and has something left to do. An earlier version drew a full-window WebGL scene every frame and kept the main thread busy all the time. Don't bring back a permanent animation loop. The one exception is the devices on Games, which turn for as long as they're on screen: 3% of the main thread in our check, 0 once they scroll away or the tab is hidden.
 - The page must be complete without scripts. The drawings are already in the HTML.
 
 ## Words
@@ -168,4 +174,4 @@ What a reading says must come from what the drawing really does. Never show a ma
 ## Known limits
 
 - Checked in Chromium only, not in Safari or Firefox.
-- Blog has no posts yet, and OST links on Games is waiting for the owner's list.
+- Blog has no posts yet.

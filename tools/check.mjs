@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url)), SHOTS = process.argv[2];
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp" };
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".txt": "text/plain" };
 // Served under /portfolio/ as on GitHub Pages, so a link that only works at the root fails here too.
 const server = createServer(async (req, res) => {
   try {
@@ -139,6 +139,34 @@ const jobs = [
       return bad;
     });
     ok(await covers.count() > 0 && !broken.length && !page.errors.length, `games: every cover loads ${broken} ${page.errors}`);
+  },
+  async () => {
+    const page = await open("games/");
+    const text = () => page.locator(".pads pre").allTextContents();
+    const first = await text();
+    ok(first.length === 3 && first.every(t => t.length > 500), "games: the devices are in the page");
+    await wait(700);
+    const second = await text();
+    ok(second.every((t, i) => t !== first[i]), "games: all 3 devices turn");
+    const box = await page.locator("[data-pad=ps5]").boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForSelector("[data-pad=ps5] b", { state: "attached", timeout: 3000 });
+    await page.mouse.move(5, 5);
+    await wait(900);
+    ok(await page.locator(".pads b").count() === 0, "games: characters scatter under the cursor and come back");
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await wait(300);
+    const gone = await text();
+    await wait(400);
+    ok((await text()).every((t, i) => t === gone[i]), "games: nothing turns off screen");
+    ok(!page.errors.length, `games: no errors ${page.errors}`);
+  },
+  async () => {
+    const page = await open("games/", { reducedMotion: "reduce" });
+    const text = () => page.locator(".pads pre").allTextContents();
+    const first = (await text()).join();
+    await wait(500);
+    ok((await text()).join() === first, "games: the devices stay still with less motion");
   },
   async () => {
     const page = await open("", {}, null);

@@ -244,27 +244,31 @@ fn cover(game: &'static Game, big: bool) -> impl IntoView {
     }
 }
 
+/// A device drawn in text. assets/games.js turns it.
+macro_rules! pad {
+    ($name:literal, $label:literal) => {
+        view! { <div data-pad=$name role="img" aria-label=$label><pre aria-hidden="true">{include_str!(concat!("../figures/out/", $name, ".txt"))}</pre></div> }
+    };
+}
+
 fn games() -> impl IntoView {
     view! {
         <h1>"Games"</h1>
+        <p class="lead">"I play a lot of games in my free time."</p>
         <ul class="find">
             <li>
                 {fact(icon!("steam"), view! { {link("https://steamcommunity.com/profiles/76561199223009788", "GoDsNuT")}<i>" // friend code 1262744060"</i> })}
                 {fact(icon!("xbox"), link("https://www.xbox.com/en-US/play/user/GoDsNuT%237280", "GoDsNuT#7280"))}
             </li>
         </ul>
+        <div class="pads">{pad!("xbox", "An Xbox controller")}{pad!("ps5", "A PS5 controller")}{pad!("desk", "A keyboard and a mouse")}</div>
         <div class="picks">
             <section><h2>"Top 3"</h2><ol class="covers">{TOP.iter().map(|g| cover(g, true)).collect_view()}</ol></section>
             <section><h2>"Playing now"</h2><ul class="covers">{PLAYING.iter().map(|g| cover(g, true)).collect_view()}</ul></section>
         </div>
         <section class="shelf">
-            <h2>"Completed"</h2>
-            <p class="facts">{COMPLETED.len()}" games, newest first"</p>
+            <h2>"Recents"</h2>
             <ul class="covers">{COMPLETED.iter().map(|g| cover(g, false)).collect_view()}</ul>
-        </section>
-        <section class="shelf">
-            <h2>"OST links"</h2>
-            <p>"No links yet."</p>
         </section>
     }
 }
@@ -327,6 +331,7 @@ pub fn html(page: &Page, version: &str) -> String {
                     <link rel="stylesheet" href=format!("{root}assets/figures.css?v={version}")/>
                     <script r#type="module" src=format!("{root}assets/figures.js?v={version}")></script>
                 })}
+                {(page.path == "games").then(|| view! { <script r#type="module" src=format!("{root}assets/games.js?v={version}")></script> })}
             </head>
             <body>
                 <header>

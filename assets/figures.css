@@ -33,9 +33,9 @@
 .f-sky { fill: var(--sky) } .f-belt { fill: var(--belt) } .f-screen { fill: var(--screen) } .f-flap { fill: var(--flap) } .f-glass { fill: var(--glass); opacity: var(--glass-a) }
 .f-mark { fill: var(--red); opacity: .2 } .f-lamp { fill: var(--lamp) }
 .f-tape { fill: var(--face); stroke: var(--mid); stroke-width: .6px } .f-shade { fill: var(--s0) } .f-hit { fill: transparent }
-.draw .key { cursor: pointer } .draw .key:focus { outline: none } .draw .key:focus-visible { outline: 2px solid #c42c13; outline-offset: 2px }
+.draw .key { cursor: var(--press) } .draw .key:focus { outline: none } .draw .key:focus-visible { outline: 2px solid #c42c13; outline-offset: 2px }
 @media (hover: hover) { .draw .key:hover { --body: var(--top); --s3: var(--top); --lo: var(--mid) } .draw .red-solid.key:hover { --body: #e8452a; --s3: #e8452a } }
-[data-key], [data-hit] { cursor: pointer } [data-key] + text { pointer-events: none }
+[data-key], [data-hit] { cursor: var(--press) } [data-key] + text { pointer-events: none }
 .key.on { --top: var(--on); --hi: var(--on-hi) }
 [data-row].done { fill: var(--done) }
 .arm { fill: none; stroke: var(--red); stroke-width: 4px; stroke-linecap: round }
