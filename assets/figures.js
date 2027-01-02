@@ -316,9 +316,15 @@ const watch = new IntersectionObserver(entries => {
     wake();
   }
 }, { threshold: .3 });
-for (const card of document.querySelectorAll("[data-fig]")) {
+/** Sets up the drawings that are new. pages.js says when another page came in. */
+function start() {
+  for (const card of document.querySelectorAll("[data-fig]")) if (!machines.has(card)) setUp(card);
+}
+function setUp(card) {
   const m = new Machine(card);
   machines.set(card, m);
   m.first = setups[card.dataset.fig](m) ?? null;
   watch.observe(card);
 }
+start();
+document.addEventListener("newpage", start);

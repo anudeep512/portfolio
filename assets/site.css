@@ -1,5 +1,4 @@
 @font-face { font-family: "JetBrains Mono"; src: url(jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap }
-@view-transition { navigation: auto }
 
 :root { --font: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; --side: clamp(1.1rem, 4vw, 4.5rem); --tab: #c42c13;
   color-scheme: dark; --paper: #0e0f11; --sheet: #15171a; --ink: #eceded; --text: #c3c6ca; --quiet: #8f949b; --rule: #2d3035; --line: #565b62; --red: #ff6a4d }

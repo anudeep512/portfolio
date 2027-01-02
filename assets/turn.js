@@ -1,6 +1,9 @@
 // Turns the PC on the Games page. The still drawing is in the page already. Nothing more is fetched until somebody
 // comes near it, and nothing is drawn unless it is turning or a part lights up.
-const draw = document.querySelector(".rig .draw"), rig = draw.closest(".rig"), still = draw.querySelector("svg");
+const find = () => document.querySelector(".rig .draw");
+// Somebody may have left for another page while this file was loading. Then it waits until they're back.
+const draw = find() ?? await new Promise(done => document.addEventListener("newpage", () => find() && done(find())));
+const rig = draw.closest(".rig"), still = draw.querySelector("svg");
 const list = rig.querySelector(".parts"), hint = rig.querySelector(".hint"), before = hint.textContent;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const NAMES = ["", ...[...list.children].map(row => row.dataset.part)];

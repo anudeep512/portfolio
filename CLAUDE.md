@@ -42,6 +42,7 @@ GitHub Pages serves the root of `main` with no build step. So:
 | `assets/site.css` | The look of the pages |
 | `assets/figures.css` | The colours of the drawings |
 | `assets/figures.js` | Makes the drawings work |
+| `assets/pages.js` | Changes the page when you use the menu, without loading a new document |
 | `assets/turn.js` | Turns the PC on Games. `assets/pc.json` holds its parts as numbers |
 | `figures/figures.mjs` | One function per drawing |
 | `figures/bench.mjs` | The layer between our drawings and the Anatomy kit |
@@ -92,6 +93,11 @@ The owner chose these. Don't undo one without asking.
 **Games:** no "Games" title, as the owner asked. Its one line of text is the page's `h1`. Then Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, then My PC: a drawing of the owner's PC that you can turn, beside its parts (`PC` in `src/pages.rs`), then Recents: every completed game as a smaller cover, newest first. Controllers and a keyboard drawn in text characters were tried and removed. So were the game count and an OST links section. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
 
 **Mouse cursor:** a rounded arrow in ink, red over anything you can press. It's plain CSS (`--point` and `--press` in `site.css`), so it costs nothing while moving. Don't replace it with a script that follows the mouse. Anything new that can be pressed needs `cursor: var(--press)`.
+
+**Changing pages:** a browser shows its own cursor for a moment whenever a document is replaced, and the owner saw that as a flicker. So `assets/pages.js` fetches the next page when you point at its link and swaps `<main>`. Each page is still a whole HTML file with normal links, which is what you get without scripts. What this asks of the rest:
+- Pages you've seen are kept whole. A script runs once, and sets up what it hasn't seen yet when the `newpage` event fires.
+- Only `<main>`, the title and the open tab in the menu change. Anything else that differs between pages needs a line in `show()`.
+- Don't add `@view-transition`: it covers the page, and the cursor flickers again.
 
 **Links:** links in the text open in a new tab, through `link()` in `src/pages.rs`. The menu stays in the same tab. The email is a link that reads "E-Mail", and the address is never shown as text.
 

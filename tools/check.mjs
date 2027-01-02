@@ -196,6 +196,40 @@ const jobs = [
     ok(before === "dark" && after === "light", "dark is the default, and the switch is remembered on the next page");
   },
   async () => {
+    // The menu swaps pages inside one document, because a new document resets the mouse cursor for a moment.
+    const page = await open("");
+    const menu = name => page.locator("nav a", { hasText: name }), now = () => page.evaluate(() => [window.same, document.title.split(",")[0], document.querySelector("nav [aria-current]").textContent, location.pathname.split("/").at(-2)].join());
+    await page.evaluate(() => { window.same = 1; });
+    await menu("Projects").click();
+    await page.waitForURL(/projects/);
+    const glasses = drawing(page, "glasses");
+    await glasses.show();
+    await glasses.reads(/^Listening/, "works after coming in through the menu");
+    const depth = await page.evaluate(() => { scrollTo(0, 1500); return scrollY; });
+    await menu("Games").click();
+    await page.waitForURL(/games/);
+    ok(await page.evaluate(() => scrollY) === 0, "a new page starts at the top");
+    ok(await page.locator(".covers img").first().evaluate(i => i.decode().then(() => i.naturalWidth > 0)), "games: covers load after coming in through the menu");
+    await page.waitForSelector(".draw.turns");
+    await page.goBack();
+    await page.waitForSelector("[data-fig]");
+    ok(await page.evaluate(() => scrollY) === depth && await now() === "1,Projects,Projects,projects", `Back returns to the same place (${await now()})`);
+    await page.goForward();
+    await page.waitForSelector(".rig");
+    await menu("Home").click();
+    await page.waitForSelector("#clock");
+    await menu("Blog").click();
+    await page.waitForURL(/blog/);
+    ok(await now() === "1,Blog,Blog,blog" && !page.errors.length, `the menu never loads a new document ${page.errors}`);
+    // Coming in on another page: the clock on Home has to start by itself.
+    await page.reload();
+    await menu("Home").click();
+    await page.waitForFunction(() => /^\d\d:\d\d \/\/ /.test(document.querySelector("#clock")?.textContent ?? ""), null, { timeout: 3000 });
+    ok(!page.errors.length, `the clock runs after coming in through the menu ${page.errors}`);
+    await page.reload();
+    ok(await page.locator("#clock").count() === 1, "a reload stays on the page in the address");
+  },
+  async () => {
     // A phone browser in dark mode darkens light pages by itself, unless they ask it not to.
     const forced = await chromium.launch({ args: ["--blink-settings=forceDarkModeEnabled=true"] });
     const page = await forced.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
