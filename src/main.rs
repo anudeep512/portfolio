@@ -21,7 +21,7 @@ fn main() -> io::Result<()> {
 /// A short fingerprint of every style and script, and of the tab icon.
 fn version(assets: &Path) -> io::Result<String> {
     let mut hash = DefaultHasher::new();
-    for file in ["site.css", "figures.css", "figures.js", "data.js", "games.js", "pads.txt", "icon.svg"] {
+    for file in ["site.css", "figures.css", "figures.js", "data.js", "icon.svg"] {
         fs::read(assets.join(file))?.hash(&mut hash);
     }
     Ok(format!("{:08x}", hash.finish() as u32))
