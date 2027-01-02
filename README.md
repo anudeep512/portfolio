@@ -1,6 +1,6 @@
 # Portfolio
 
-The portfolio site of Anudeep Rao Perala, live at <https://anudeep512.github.io/portfolio/>.
+The portfolio site of Anudeep Rao Perala, live at <https://anudeep512.com>.
 
 - `src/` writes the pages with Leptos. The words are in `src/pages.rs`.
 - `figures/figures.mjs` draws the machines, one function each, on top of the [Anatomy](https://github.com/wheresryan22/anatomy) kit in `figures/kit` (MIT). `figures/bench.mjs` is the small layer in between.
@@ -23,7 +23,9 @@ Run `cargo test` after a build to check the pages, and `node tools/check.mjs` to
 
 GitHub Pages serves the root of `main` as it is, with no build step there. Run `tools/build.sh` and commit the result before pushing.
 
-## Connecting a domain
+## Domain
+
+The site is on `anudeep512.com`. The `CNAME` file holds that name, so don't delete it. `www.anudeep512.com` and the old `anudeep512.github.io/portfolio/` address redirect to it. This is how it was connected, and how to connect another one:
 
 1. Buy the domain from any registrar.
 2. Under Settings > Pages > Custom domain, enter it and save. Do this before the DNS step, so nobody else can claim the domain on GitHub Pages.
