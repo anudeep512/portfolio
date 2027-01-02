@@ -223,6 +223,9 @@ const jobs = [
     ok(await now() === "1,Blog,Blog,blog" && !page.errors.length, `the menu never loads a new document ${page.errors}`);
     // Coming in on another page: the clock on Home has to start by itself.
     await page.reload();
+    // An old copy in the browser, from before an update, must not force a full load. So it has to ask.
+    const [asked] = await Promise.all([page.waitForRequest(/work\/$/, { timeout: 4000 }), menu("Work").hover()]);
+    ok((await asked.allHeaders())["cache-control"] === "max-age=0", "the menu asks for the newest copy of a page");
     await menu("Home").click();
     await page.waitForFunction(() => /^\d\d:\d\d \/\/ /.test(document.querySelector("#clock")?.textContent ?? ""), null, { timeout: 3000 });
     ok(!page.errors.length, `the clock runs after coming in through the menu ${page.errors}`);

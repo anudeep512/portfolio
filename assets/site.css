@@ -97,8 +97,7 @@ main > h1 + .job { margin-top: 3rem }
 .job figure { max-width: 58rem }
 
 /* Games: a line of text for a title, and the parts of the PC. */
-main > h1.hello { font-size: clamp(1.5rem, 2.6vw, 2.4rem); line-height: 1.3 }
-.hello + .find { margin-top: 1.5rem }
+.lead + .find { margin-top: -.75rem }
 .rig { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem clamp(1.5rem, 3.5vw, 4.5rem); align-items: center; max-width: 88rem; margin-top: 1.5rem }
 .parts li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1.1rem; align-items: center; margin: 0; padding: .6rem 0 }
 .parts li + li { border-top: 1px solid var(--rule) }

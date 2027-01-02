@@ -90,11 +90,12 @@ The owner chose these. Don't undo one without asking.
 
 **Work:** logo, employer and role, dates at the right, plain bullet points, then the tools as icons with names. The points were once in boxes and looked cluttered.
 
-**Games:** no "Games" title, as the owner asked. Its one line of text is the page's `h1`. Then Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, then My PC: a drawing of the owner's PC that you can turn, beside its parts (`PC` in `src/pages.rs`), then Recents: every completed game as a smaller cover, newest first. Controllers and a keyboard drawn in text characters were tried and removed. So were the game count and an OST links section. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
+**Games:** no "Games" title, as the owner asked. It opens with "Free time is game time" as the `h1`, and one line on what's below. Then Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, then My PC: a drawing of the owner's PC that you can turn, beside its parts (`PC` in `src/pages.rs`), then Recents: every completed game as a smaller cover, newest first. Controllers and a keyboard drawn in text characters were tried and removed. So were the game count and an OST links section. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
 
 **Mouse cursor:** a rounded arrow in ink, red over anything you can press. It's plain CSS (`--point` and `--press` in `site.css`), so it costs nothing while moving. Don't replace it with a script that follows the mouse. Anything new that can be pressed needs `cursor: var(--press)`.
 
 **Changing pages:** a browser shows its own cursor for a moment whenever a document is replaced, and the owner saw that as a flicker. So `assets/pages.js` fetches the next page when you point at its link and swaps `<main>`. Each page is still a whole HTML file with normal links, which is what you get without scripts. What this asks of the rest:
+- It asks the server if the browser's copy of a page is still good. Old copies, kept for 10 minutes after an update, brought the flicker back.
 - Pages you've seen are kept whole. A script runs once, and sets up what it hasn't seen yet when the `newpage` event fires.
 - Only `<main>`, the title and the open tab in the menu change. Anything else that differs between pages needs a line in `show()`.
 - Don't add `@view-transition`: it covers the page, and the cursor flickers again.

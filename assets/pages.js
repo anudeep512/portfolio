@@ -19,7 +19,8 @@ function get(url) {
   return pages.get(url);
 }
 async function fetchPage(url) {
-  const answer = await fetch(url);
+  // "no-cache" asks the server if the copy is still good. An old copy would need a full load, and the cursor flickers.
+  const answer = await fetch(url, { cache: "no-cache" });
   if (!answer.ok) throw new Error(answer.status);
   const doc = new DOMParser().parseFromString(await answer.text(), "text/html"), needs = [...doc.querySelectorAll(NEEDS)];
   // The site was updated since this page was opened, so the files no longer match. A normal load sorts that out.
