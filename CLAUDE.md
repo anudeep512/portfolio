@@ -87,7 +87,7 @@ The owner chose these. Don't undo one without asking.
 
 **Work:** logo, employer and role, dates at the right, plain bullet points, then the tools as icons with names. The points were once in boxes and looked cluttered.
 
-**Games:** Top 3 and Playing now share one row of 5 big covers, then every completed game as a smaller cover, newest first, then OST links. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
+**Games:** Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, then every completed game as a smaller cover, newest first, then OST links. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
 
 **Links:** links in the text open in a new tab, through `link()` in `src/pages.rs`. The menu stays in the same tab. The email is a link that reads "E-Mail", and the address is never shown as text.
 

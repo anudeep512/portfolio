@@ -247,6 +247,12 @@ fn cover(game: &'static Game, big: bool) -> impl IntoView {
 fn games() -> impl IntoView {
     view! {
         <h1>"Games"</h1>
+        <ul class="find">
+            <li>
+                {fact(icon!("steam"), view! { {link("https://steamcommunity.com/profiles/76561199223009788", "GoDsNuT")}<i>" // friend code 1262744060"</i> })}
+                {fact(icon!("xbox"), link("https://www.xbox.com/en-US/play/user/GoDsNuT%237280", "GoDsNuT#7280"))}
+            </li>
+        </ul>
         <div class="picks">
             <section><h2>"Top 3"</h2><ol class="covers">{TOP.iter().map(|g| cover(g, true)).collect_view()}</ol></section>
             <section><h2>"Playing now"</h2><ul class="covers">{PLAYING.iter().map(|g| cover(g, true)).collect_view()}</ul></section>
