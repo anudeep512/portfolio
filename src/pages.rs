@@ -345,6 +345,7 @@ pub fn html(page: &Page, version: &str) -> String {
                 {drawn.then(|| view! {
                     <link rel="stylesheet" href=format!("{root}assets/figures.css?v={version}")/>
                 })}
+                <script r#type="module" src=format!("{root}assets/pages.js?v={version}")></script>
                 {moves.then(|| view! { <script r#type="module" src=format!("{root}assets/figures.js?v={version}")></script> })}
                 {(page.path == "games").then(|| view! { <script r#type="module" src=format!("{root}assets/turn.js?v={version}")></script> })}
             </head>
