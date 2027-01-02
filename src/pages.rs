@@ -244,9 +244,21 @@ fn cover(game: &'static Game, big: bool) -> impl IntoView {
     }
 }
 
+/// The parts of the PC: its name in the drawing, icon, what it is, which one, and the one detail worth knowing.
+const PC: &[(&str, &str, &str, &str, &str)] = &[
+    ("gpu", icon!("pc-graphics"), "Graphics", "Zotac RTX 5070 Ti Solid SFF OC", "16 GB GDDR7"),
+    ("cpu", icon!("pc-cpu"), "Processor", "AMD Ryzen 7 9700X", "8 cores, 16 threads"),
+    ("ram", icon!("pc-memory"), "Memory", "G.Skill Flare X5", "32 GB DDR5, 6000 MT/s"),
+    ("ssd", icon!("pc-storage"), "Storage", "WD Black SN7100", "2 TB NVMe"),
+    ("board", icon!("pc-motherboard"), "Motherboard", "MSI X870 Gaming Plus WiFi", ""),
+    ("cooler", icon!("pc-cooler"), "Cooler", "Arctic Liquid Freezer III Pro 360", "A-RGB"),
+    ("psu", icon!("pc-power"), "Power supply", "MSI MAG A850GL PCIE5", "850 W, 80 Plus Gold"),
+    ("case", icon!("pc-case"), "Case", "Lian Li Lancool 207 Digital", "6 inch screen"),
+];
+
 fn games() -> impl IntoView {
     view! {
-        <h1>"Games"</h1>
+        <h1 class="hello">"I play games in my free time"</h1>
         <ul class="find">
             <li>
                 {fact(icon!("steam"), view! { {link("https://steamcommunity.com/profiles/76561199223009788", "GoDsNuT")}<i>" // friend code 1262744060"</i> })}
@@ -258,13 +270,20 @@ fn games() -> impl IntoView {
             <section><h2>"Playing now"</h2><ul class="covers">{PLAYING.iter().map(|g| cover(g, true)).collect_view()}</ul></section>
         </div>
         <section class="shelf">
-            <h2>"Completed"</h2>
-            <p class="facts">{COMPLETED.len()}" games, newest first"</p>
-            <ul class="covers">{COMPLETED.iter().map(|g| cover(g, false)).collect_view()}</ul>
+            <h2>"My PC"</h2>
+            <div class="rig">
+                <figure>
+                    <div class="draw" inner_html=include_str!("../figures/out/pc.svg")></div>
+                    <div class="panel"><span class="hint">"Point at a part, or tap it, to see what it is"</span></div>
+                </figure>
+                <ul class="parts">{PC.iter().map(|(part, icon, what, name, detail)| view! {
+                    <li data-part=*part><span class="tile" inner_html=*icon></span><div><p>{*what}</p><h3>{*name}</h3></div><p>{*detail}</p></li>
+                }).collect_view()}</ul>
+            </div>
         </section>
         <section class="shelf">
-            <h2>"OST links"</h2>
-            <p>"No links yet."</p>
+            <h2>"Recents"</h2>
+            <ul class="covers">{COMPLETED.iter().map(|g| cover(g, false)).collect_view()}</ul>
         </section>
     }
 }
@@ -309,7 +328,7 @@ pub fn html(page: &Page, version: &str) -> String {
         "blog" => blog().into_any(),
         _ => home().into_any(),
     };
-    let drawn = matches!(page.path, "projects" | "work");
+    let (moves, drawn) = (matches!(page.path, "projects" | "work"), matches!(page.path, "projects" | "work" | "games"));
 
     let doc = view! {
         <html lang="en">
@@ -325,8 +344,9 @@ pub fn html(page: &Page, version: &str) -> String {
                 <link rel="stylesheet" href=format!("{root}assets/site.css?v={version}")/>
                 {drawn.then(|| view! {
                     <link rel="stylesheet" href=format!("{root}assets/figures.css?v={version}")/>
-                    <script r#type="module" src=format!("{root}assets/figures.js?v={version}")></script>
                 })}
+                {moves.then(|| view! { <script r#type="module" src=format!("{root}assets/figures.js?v={version}")></script> })}
+                {(page.path == "games").then(|| view! { <script r#type="module" src=format!("{root}assets/turn.js?v={version}")></script> })}
             </head>
             <body>
                 <header>

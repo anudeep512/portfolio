@@ -22,7 +22,7 @@ After any edit: build, `cargo test`, `node tools/check.mjs`, then look at the pi
 
 GitHub Pages serves the root of `main` with no build step. So:
 
-- **The built files are committed.** `index.html`, `projects/`, `work/`, `games/`, `blog/`, `about/` and `assets/data.js` are written by the build. Never edit them by hand.
+- **The built files are committed.** `index.html`, `projects/`, `work/`, `games/`, `blog/`, `about/`, `assets/data.js` and `assets/pc.json` are written by the build. Never edit them by hand.
 - **Merging to `main` changes the live site** in under a minute. Work on a branch and open a pull request.
 - The site lives under `/portfolio/`, so every address must be relative (`./` from Home, `../` from the other pages).
 - Styles, scripts and the tab icon carry `?v=<fingerprint>`, set in `src/main.rs`. It changes with the files, so a browser never mixes a new page with old styles. An edit that skips the build keeps the old fingerprint.
@@ -35,12 +35,14 @@ GitHub Pages serves the root of `main` with no build step. So:
 | `src/pages.rs` | Every word on the site and the layout of each page |
 | `src/games.rs` | The games on the Games page |
 | `assets/games/` | Their covers. `large/` has the ones at the top of the page |
+| `assets/cursor/` | The mouse cursor, drawn by `tools/cursor.mjs` |
 | `src/main.rs` | Writes the files, sets the fingerprint, holds the test |
 | `assets/icon.svg` | The browser tab icon |
 | `src/icons/` | Skill, employer and interface icons. Sources are in `LICENCE.txt` there |
 | `assets/site.css` | The look of the pages |
 | `assets/figures.css` | The colours of the drawings |
 | `assets/figures.js` | Makes the drawings work |
+| `assets/turn.js` | Turns the PC on Games. `assets/pc.json` holds its parts as numbers |
 | `figures/figures.mjs` | One function per drawing |
 | `figures/bench.mjs` | The layer between our drawings and the Anatomy kit |
 | `figures/kit/` | The Anatomy kit, copied unchanged |
@@ -87,12 +89,14 @@ The owner chose these. Don't undo one without asking.
 
 **Work:** logo, employer and role, dates at the right, plain bullet points, then the tools as icons with names. The points were once in boxes and looked cluttered.
 
-**Games:** Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, then every completed game as a smaller cover, newest first, then OST links. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
+**Games:** no "Games" title, as the owner asked. Its one line of text is the page's `h1`. Then Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, then My PC: a drawing of the owner's PC that you can turn, beside its parts (`PC` in `src/pages.rs`), then Recents: every completed game as a smaller cover, newest first. Controllers and a keyboard drawn in text characters were tried and removed. So were the game count and an OST links section. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
+
+**Mouse cursor:** a rounded arrow in ink, red over anything you can press. It's plain CSS (`--point` and `--press` in `site.css`), so it costs nothing while moving. Don't replace it with a script that follows the mouse. Anything new that can be pressed needs `cursor: var(--press)`.
 
 **Links:** links in the text open in a new tab, through `link()` in `src/pages.rs`. The menu stays in the same tab. The email is a link that reads "E-Mail", and the address is never shown as text.
 
 **Speed**
-- Nothing is redrawn unless it is on screen and has something left to do. An earlier version drew a full-window WebGL scene every frame and kept the main thread busy all the time. Don't bring back a permanent animation loop.
+- Nothing is redrawn unless it is on screen and has something left to do. An earlier version drew a full-window WebGL scene every frame and kept the main thread busy all the time. Don't bring back a permanent animation loop. The PC on Games uses WebGL too, but only while it turns.
 - The page must be complete without scripts. The drawings are already in the HTML.
 
 ## Words
@@ -146,7 +150,17 @@ Each entry in `setups` in `figures.js` gets a `Machine`:
 | `concurrx` | ConcurrX | The same 8 tasks on 1, 2, 4 or 8 threads |
 | `riscv` | RISC-V disassembler | 32 switches, decoded live by the same rules |
 | `sudoku` | Sudoku validator | 27 independent checks shared between threads |
+| `pc` | Games | The owner's PC, drawn from a photo. Pointing at a part or its row turns both red. It turns when dragged, or with the arrow keys. No entry in `setups`, see below |
 | `search` | Work, IIT Hyderabad | 4 searches hop across a graph towards the flag |
+
+### Turning the PC
+
+- `Bench` notes every part as numbers while it draws (`note`), and the build saves the PC's as `assets/pc.json`. So the still SVG and the one that turns are the same object. Change it only in `pc()`.
+- `b.behind(...)` adds what only a turned PC shows, such as the back.
+- `assets/turn.js` is a small WebGL 2 program without libraries. It draws with the same projection, shading steps and colours, so the swap on the first drag can't be seen. Without WebGL the still drawing stays.
+- It fetches the numbers when somebody comes near the drawing. It draws a frame only when something changed, so a resting PC costs nothing. Keep it that way: no idle spin.
+- On a phone, a sideways drag turns it and an up or down drag still scrolls the page.
+- It knows boxes, cylinders, discs, pipes, flat shapes, lines, dots and text. Anything passed to `b.add` as raw SVG will be missing from it.
 
 What a reading says must come from what the drawing really does. Never show a made-up number.
 
@@ -168,4 +182,4 @@ What a reading says must come from what the drawing really does. Never show a ma
 ## Known limits
 
 - Checked in Chromium only, not in Safari or Firefox.
-- Blog has no posts yet, and OST links on Games is waiting for the owner's list.
+- Blog has no posts yet.

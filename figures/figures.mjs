@@ -290,3 +290,109 @@ export function search() {
   range(4, i => b.group(`data-walker="${i}" class="red-solid"`, () => b.can(0, 0, 14.6, 3.6, 3, { tone: "hi" }).text("top", [0, 1.8, 17.6], String(i + 1), { size: 5.4, anchor: "middle", tone: "faint", on: "on-hot" })));
   return { b, label: "A peg board with a graph of fifty-four points. Four red counters start from different pegs and hop along the edges, each time to the neighbour closest to a flag, until none is closer." };
 }
+
+/** The owner's PC, drawn from a photo of it. Each part sits in a group named after its row in the list beside it. */
+export function pc() {
+  const b = new Bench({ width: 720, height: 660, plate: { x: -128, y: -78, w: 256, d: 156 }, top: 206, azimuth: 64, elevation: 15 });
+  b.base("MY PC");
+  const part = (name, build) => b.named(name, build);
+  const X = -96, W = 192, Y = -46, D = 92, LOW = 6, MID = 52, TOP = 192;
+  const fan = (ring, n = 9) => { // A light ring, a dark middle and blades, from a function that gives a point at an angle and radius.
+    const loop = r => range(40, i => ring(i / 40 * Math.PI * 2, r));
+    b.poly(loop(1), "face", 'stroke="currentColor" stroke-width=".4"').poly(loop(.84), "ink");
+    b.line(range(n, i => i / n * Math.PI * 2).flatMap(a => [ring(a, .26), ring(a + .35, .8), ring(a, .26)]), { tone: "mid" });
+    b.poly(loop(.27), "grey");
+  };
+  // Feet, the far wall, the back wall, and the dark inside
+  part("case", () => {
+    for (const x of [X + 8, X + W - 34]) b.box(x, Y + 4, 0, 26, D - 8, LOW, { tone: "lo" });
+    b.box(X, Y, MID, W, 3, TOP - MID, { r: 1 }).front(X + 3, MID, W - 6, TOP - MID, Y + 3, "crt");
+    b.box(X, Y, MID, 3, D, TOP - MID, { r: 1 }).side(Y + 3, MID, D - 6, TOP - MID, X + 3, "ink");
+    for (let i = 0; i < 9; i++) b.line([[X + 3.1, Y + 8 + i * 9, MID + 4], [X + 3.1, Y + 8 + i * 9, MID + 52]], { tone: "mid" });
+  });
+  part("board", () => {
+    b.box(X + 10, Y + 3, MID + 4, 104, 2, 120, { tone: "lo", r: 1 });
+    b.box(X + 13, Y + 5, 126, 15, 7, 46, { r: 1.5 }).box(X + 32, Y + 5, 166, 38, 6, 8, { r: 1.5 }).box(X + 16, Y + 5, MID + 9, 92, 3, 12, { r: 1 }).box(X + 78, Y + 5, MID + 26, 28, 3, 9, { r: 1 });
+    for (let i = 0; i < 3; i++) b.line([[X + 16, Y + 12.1, 132 + i * 12], [X + 25, Y + 12.1, 141 + i * 12]], { tone: "lo" });
+  });
+  part("ssd", () => b.box(X + 34, Y + 5, 113, 46, 2.5, 9, { r: 1 }).text("front", [X + 57, Y + 7.6, 115.6], "SN7100", { size: 5, tone: "hi", anchor: "middle" }));
+  part("ram", () => { for (const x of [0, 11]) b.box(X + 86 + x, Y + 5, 122, 4.5, 11, 48, { r: .8 }); });
+  part("cpu", () => b.box(X + 31, Y + 5, 122, 46, 3, 46, { tone: "hi", r: 2 }));
+  // The cooler: a round head with a light ring, 2 hoses, and a radiator under the roof
+  part("cooler", () => {
+    const c = [X + 54, 0, 145];
+    b.disc([c[0], Y + 8, c[2]], [0, 1, 0], 17, 11, { tone: "hi" });
+    const loop = r => range(40, i => [c[0] + Math.cos(i / 20 * Math.PI) * r, Y + 19.2, c[2] + Math.sin(i / 20 * Math.PI) * r]);
+    b.poly(loop(15.5), "face").poly(loop(8), "ink");
+    range(24, i => { const a = i / 12 * Math.PI, at = r => [c[0] + Math.cos(a) * r, Y + 19.3, c[2] + Math.sin(a) * r]; b.line([at(8.5), at(14.5)], { tone: "mid" }); });
+    for (const s of [0, 1]) b.pipe([[c[0] + 12, Y + 14 + s * 7, 133 - s * 2], [c[0] + 64, Y + 18 + s * 7, 130 - s * 2], [X + W - 22, Y + 18 + s * 7, 150], [X + W - 22, Y + 18 + s * 7, 176]], 3.1, { bend: 22, tone: "mid" });
+    b.box(X + 10, Y + 8, 176, W - 22, 56, 12, { tone: "mid", r: 1 });
+    for (let i = 0; i < 3; i++) b.front(X + 13 + i * 56, 178, 52, 2.4, Y + 64.1, "face");
+  });
+  // The fan on the back wall
+  part("case", () => { b.box(X + 3, Y + 30, 124, 7, 46, 46, { r: 2 }); fan((a, r) => [X + 10.1, Y + 53 + Math.cos(a) * 21 * r, 147 + Math.sin(a) * 21 * r]); });
+  part("gpu", () => {
+    b.box(X + 6, Y + 6, 86, 134, 44, 21, { tone: "hi", r: 2 });
+    b.front(X + 10, 89, 126, 15, Y + 50.1, "ink");
+    b.text("front", [X + 15, Y + 50.3, 93.4], "GEFORCE RTX", { size: 8.5, on: "on-ink" }).text("front", [X + 108, Y + 50.3, 93.6], "ZOTAC", { size: 7.5, on: "on-ink" });
+    for (let i = 0; i < 6; i++) b.line([[X + 78 + i * 4, Y + 50.3, 90], [X + 84 + i * 4, Y + 50.3, 103]], { tone: "lo" });
+    b.line([[X + 12, Y + 14, 107.1], [X + 134, Y + 14, 107.1], [X + 134, Y + 42, 107.1], [X + 12, Y + 42, 107.1]], { tone: "lo" }, true);
+    for (let i = 0; i < 20; i++) b.line([[X + 18 + i * 6, Y + 17, 107.1], [X + 18 + i * 6, Y + 39, 107.1]], { tone: "faint" });
+  });
+  // The lower part, with the power supply behind a cut in the cover
+  part("case", () => {
+    b.box(X, Y, LOW, W, D, MID - LOW, { r: 2 });
+    for (let r = 0; r < 5; r++) b.dots(range(30, i => [X + 82 + i * 3.4, Y + D + .1, 15 + r * 6.5]), { size: .55 });
+    b.front(X + 8, LOW + 6, 66, 34, Y + D + .1, "crt");
+  });
+  part("psu", () => {
+    b.front(X + 12, LOW + 9, 58, 28, Y + D + .2, "grey", 'class="part-fill"');
+    b.text("front", [X + 41, Y + D + .3, 28], "A850GL", { size: 8, tone: "hi", anchor: "middle" }).text("front", [X + 41, Y + D + .3, 19], "850 W", { size: 6, tone: "hi", anchor: "middle" });
+  });
+  // The small figure that stands on the graphics card
+  b.box(X + 20, Y + 30, 107, 9, 7, 2, { tone: "lo" }).box(X + 21, Y + 32, 109, 2.6, 3, 5).box(X + 25.4, Y + 32, 109, 2.6, 3, 5).box(X + 21, Y + 31.5, 114, 7, 4, 6).box(X + 21.6, Y + 31, 120, 6, 5, 5.5, { r: 2.4 });
+  // Glass, then the front and the roof
+  b.add('<g class="pane">');
+  b.front(X + 3, MID, W - 12, TOP - MID - 4, Y + D, "pane").line([[X + 120, Y + D, MID + 6], [X + 158, Y + D, TOP - 14]], { tone: "lo" }).line([[X + 128, Y + D, MID + 6], [X + 166, Y + D, TOP - 14]], { tone: "faint" });
+  b.add("</g>");
+  part("case", () => {
+    b.box(X, Y + D - 3, MID, 3.5, 3, TOP - MID, { r: .6 });
+    b.box(X + W - 9, Y, MID, 9, D, TOP - MID, { r: 2 });
+    for (let i = 0; i < 14; i++) b.line([[X + W + .1, Y + 7 + i * 6, MID + 6], [X + W + .1, Y + 7 + i * 6, TOP - 6]], { tone: "lo" });
+    b.side(Y + 8, LOW + 7, D - 16, 32, X + W + .1, "ink").text("side", [X + W + .2, Y + D / 2, LOW + 19], "GoDsNuT", { size: 13, anchor: "middle", on: "on-ink" });
+    b.box(X, Y, TOP, W, D, 6, { tone: "hi", r: 3 });
+  });
+  part("cooler", () => {
+    for (let i = 0; i < 3; i++) fan((a, r) => [X + 37 + i * 56 + Math.cos(a) * 25 * r, Y + 44 + Math.sin(a) * 25 * r, TOP + 6.1], 9);
+  });
+  // The back and the far side. Only someone who turns the PC sees these.
+  b.behind(() => {
+    const back = X - .1, far = Y - .1;
+    part("case", () => {
+      const ring = r => range(40, i => [back, Y + 53 + Math.cos(i / 20 * Math.PI) * r, 147 + Math.sin(i / 20 * Math.PI) * r]);
+      b.poly(ring(21), "ink");
+      for (const r of [21, 16, 11, 6]) b.line(ring(r), { tone: "lo" }, true);
+      for (const a of [1, 3]) { const [u, v] = [Math.cos(a * Math.PI / 4) * 21, Math.sin(a * Math.PI / 4) * 21]; b.line([[back, Y + 53 - u, 147 - v], [back, Y + 53 + u, 147 + v]], { tone: "lo" }); }
+      for (const z of [62, 70, 78, 110]) b.side(Y + 7, z, 38, 4, back, "grey");
+      // A plain steel side with a vent at the bottom
+      b.line([[X + 8, far, MID + 6], [X + W - 8, far, MID + 6], [X + W - 8, far, TOP - 6], [X + 8, far, TOP - 6]], { tone: "lo" }, true);
+      for (let r = 0; r < 5; r++) b.dots(range(44, i => [X + 21 + i * 3.5, far, 15 + r * 6.5]), { size: .55 });
+    });
+    part("board", () => {
+      b.side(Y + 6, 124, 15, 46, back, "ink");
+      for (const z of [127, 133, 139, 145]) b.side(Y + 8, z, 4.5, 3.6, back, "grey").side(Y + 14, z, 4.5, 3.6, back, "grey");
+      b.side(Y + 8, 151, 10.5, 6, back, "grey");
+      for (const z of [161, 166]) b.side(Y + 9, z, 3, 3, back, "lamp").side(Y + 15, z, 3, 3, back, "lamp");
+    });
+    part("gpu", () => {
+      b.side(Y + 7, 86, 38, 18, back, "face");
+      for (let i = 0; i < 4; i++) b.side(Y + 10 + i * 8.5, 92, 6.5, 4, back, "ink");
+    });
+    part("psu", () => {
+      b.side(Y + 12, LOW + 5, 68, 36, back, "grey").side(Y + 17, LOW + 10, 40, 26, back, "ink");
+      for (let i = 0; i < 9; i++) b.line([[back, Y + 20 + i * 4.3, LOW + 12], [back, Y + 20 + i * 4.3, LOW + 34]], { tone: "lo" });
+      b.side(Y + 62, LOW + 22, 13, 12, back, "ink").side(Y + 64, LOW + 10, 9, 6, back, "face");
+    });
+  });
+  return { b, label: "A drawing of the PC with a glass side: 3 fans in the roof, a round cooler head with 2 hoses, a long graphics card across the middle and a screen at the bottom of the front" };
+}

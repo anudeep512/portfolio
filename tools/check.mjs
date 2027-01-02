@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url)), SHOTS = process.argv[2];
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp" };
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png" };
 // Served under /portfolio/ as on GitHub Pages, so a link that only works at the root fails here too.
 const server = createServer(async (req, res) => {
   try {
@@ -139,6 +139,50 @@ const jobs = [
       return bad;
     });
     ok(await covers.count() > 0 && !broken.length && !page.errors.length, `games: every cover loads ${broken} ${page.errors}`);
+  },
+  async () => {
+    const page = await open("games/");
+    const rows = await page.locator(".parts li").evaluateAll(all => all.map(e => e.dataset.part));
+    const lost = [];
+    for (const name of rows) {
+      await page.hover(`.parts [data-part=${name}]`);
+      const red = await page.locator(`.rig g[data-part=${name}]`).evaluateAll(all => all.length > 0 && all.every(e => getComputedStyle(e).getPropertyValue("--body").trim() === "#d8351a"));
+      if (!red) lost.push(name);
+    }
+    ok(rows.length === 8 && !lost.length, `games: every part of the PC lights up from its row ${lost}`);
+    // Turning it: the canvas takes over, stays still afterwards, and still knows its parts.
+    const draw = page.locator(".rig .draw"), canvas = draw.locator("canvas"), look = () => canvas.screenshot().then(b => b.toString("base64"));
+    await draw.scrollIntoViewIfNeeded();
+    const box = await draw.boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+    const drag = async by => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + by / 2, y); await page.mouse.move(x + by, y); await wait(150); await page.mouse.up(); };
+    ok(await canvas.count() === 0, "games: nothing extra is loaded before someone comes near the PC");
+    await page.mouse.move(x, y);
+    await canvas.waitFor({ state: "attached" });
+    await drag(40);
+    await page.waitForSelector(".draw.turned");
+    const front = await look();
+    await drag(200);
+    await page.mouse.move(5, 5);
+    await wait(300);
+    const back = await look(), frames = await page.evaluate(async () => {
+      let n = 0; const draw = WebGL2RenderingContext.prototype.drawArraysInstanced;
+      WebGL2RenderingContext.prototype.drawArraysInstanced = function (...a) { n++; return draw.apply(this, a); };
+      await new Promise(done => setTimeout(done, 500));
+      WebGL2RenderingContext.prototype.drawArraysInstanced = draw;
+      return n;
+    });
+    ok(front !== back && frames === 0, `games: the PC turns, then draws nothing while it rests (${frames} frames)`);
+    await page.hover(".parts [data-part=case]");
+    await wait(200);
+    const red = await look();
+    await page.mouse.move(x, y);
+    await wait(200);
+    ok(red !== back && await page.locator(".parts li.on").count() === 1, "games: parts light up both ways after it was turned");
+    await draw.focus();
+    await page.keyboard.press("ArrowLeft");
+    await wait(900);
+    ok(await look() !== red, "games: the arrow keys turn it");
+    ok(!page.errors.length, `games: no errors ${page.errors}`);
   },
   async () => {
     const page = await open("", {}, null);

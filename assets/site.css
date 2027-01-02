@@ -5,6 +5,11 @@
   color-scheme: dark; --paper: #0e0f11; --sheet: #15171a; --ink: #eceded; --text: #c3c6ca; --quiet: #8f949b; --rule: #2d3035; --line: #565b62; --red: #ff6a4d }
 :root[data-theme=light] { color-scheme: only light; --paper: #f3f4f3; --sheet: #fbfbfa; --ink: #1f2126; --text: #35383e; --quiet: #5d6168; --rule: #b9bdbf; --line: #1f2126; --red: #c42c13 }
 * { box-sizing: border-box; margin: 0 }
+
+/* The mouse cursor: an arrow in ink, red over anything you can press. Drawn by tools/cursor.mjs. */
+:root { --point: image-set(url(cursor/dark.png) 1x, url(cursor/dark@2x.png) 2x) 4 4, default; --press: image-set(url(cursor/press-dark.png) 1x, url(cursor/press-dark@2x.png) 2x) 4 4, pointer }
+:root[data-theme=light] { --point: image-set(url(cursor/light.png) 1x, url(cursor/light@2x.png) 2x) 4 4, default; --press: image-set(url(cursor/press-light.png) 1x, url(cursor/press-light@2x.png) 2x) 4 4, pointer }
+html { cursor: var(--point) } a { cursor: var(--press) }
 html { background: var(--paper); color: var(--text); font: clamp(.95rem, .82rem + .18vw, 1.2rem)/1.65 var(--font); font-variant-ligatures: none }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: var(--red) }
 a:hover { color: var(--red) }
@@ -17,7 +22,7 @@ nav { display: flex; justify-content: center }
 nav a { padding: 1.05rem 1.6rem; font-weight: 500; text-decoration: none }
 nav a[aria-current] { background: var(--tab); color: #fff }
 /* The button shows the mode it switches to: a sun in dark mode, a moon in light mode. */
-.theme { position: absolute; inset: 0 var(--side) 0 auto; display: flex; align-items: center; margin-right: -.75rem; padding: 0 .75rem; font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer }
+.theme { position: absolute; inset: 0 var(--side) 0 auto; display: flex; align-items: center; margin-right: -.75rem; padding: 0 .75rem; font: inherit; color: var(--ink); background: none; border: 0; cursor: var(--press) }
 .theme:hover { color: var(--red) }
 .theme svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 .theme .moon, [data-theme=light] .theme .sun { display: none } [data-theme=light] .theme .moon { display: block }
@@ -92,6 +97,15 @@ main > h1 + .job { margin-top: 3rem }
 .more { margin: 1rem 0 1.75rem; padding-left: 1.7rem }
 .job figure { max-width: 58rem }
 
+/* Games: a line of text for a title, and the parts of the PC. */
+main > h1.hello { font-size: clamp(1.5rem, 2.6vw, 2.4rem); line-height: 1.3 }
+.hello + .find { margin-top: 1.5rem }
+.rig { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem clamp(1.5rem, 3.5vw, 4.5rem); align-items: center; max-width: 88rem; margin-top: 1.5rem }
+.parts li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1.1rem; align-items: center; margin: 0; padding: .6rem 0 }
+.parts li + li { border-top: 1px solid var(--rule) }
+.parts .tile { color: var(--ink) } .parts .tile svg { width: 1.4rem; height: 1.4rem }
+.parts p { margin: 0; font-size: .8rem; line-height: 1.5; color: var(--quiet) } .parts h3 { font-size: .95rem; line-height: 1.35 } .parts li > p { text-align: right }
+
 /* Games: covers with their facts under them. The top 3 and the 2 being played share one row of 5. */
 .picks { --gap: 1.5rem; --between: clamp(2rem, 4vw, 5rem); display: grid; gap: 3rem var(--between); margin: 3rem 0 4rem; max-width: 88rem;
   grid-template-columns: calc((100% - var(--between) - 3 * var(--gap)) * .6 + 2 * var(--gap)) minmax(0, 1fr) }
@@ -107,7 +121,7 @@ main > h1 + .job { margin-top: 3rem }
 
 @media (max-width: 64rem) {
   .picks { grid-template-columns: minmax(0, 1fr) }
-  .project, .split { grid-template-columns: minmax(0, 1fr) }
+  .project, .split, .rig { grid-template-columns: minmax(0, 1fr) }
 }
 @media (max-width: 36rem) {
   nav { justify-content: stretch; margin-right: 3rem } nav a { flex: 1 1 auto; padding: 1rem .2rem; text-align: center }
@@ -121,6 +135,7 @@ main > h1 + .job { margin-top: 3rem }
   .place { grid-template-columns: 3rem minmax(0, 1fr); gap: 0 1rem; align-items: start } .logo { width: 3rem; height: 3rem }
   .when { grid-column: 2; text-align: left; font-size: .9rem; display: flex; flex-wrap: wrap; gap: 0 1rem }
   .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem .5rem } .skills li { gap: .6rem; white-space: normal } .skills svg { width: 1.35rem; height: 1.35rem }
+  .rig figure { margin-inline: calc(var(--side) * -1); border-inline: 0 } .parts li { grid-template-columns: auto minmax(0, 1fr) } .parts li > p { grid-column: 2; text-align: left }
   .picks { margin-top: 2rem; gap: 2.5rem } .covers, .picks .covers { gap: 1.75rem .8rem } .covers { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)) } .picks ul.covers { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .job { padding-left: 0 } .job .place { margin-left: 0 } .job::before { display: none }
 }
