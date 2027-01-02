@@ -258,8 +258,7 @@ const PC: &[(&str, &str, &str, &str, &str)] = &[
 
 fn games() -> impl IntoView {
     view! {
-        <h1>"Free time is game time"</h1>
-        <p class="lead">"My favourites, what I'm playing now, the PC I play on, and the games I've finished."</p>
+        <h1 class="hello">"I play games in my free time"</h1>
         <ul class="find">
             <li>
                 {fact(icon!("steam"), view! { {link("https://steamcommunity.com/profiles/76561199223009788", "GoDsNuT")}<i>" // friend code 1262744060"</i> })}
