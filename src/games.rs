@@ -7,7 +7,7 @@ pub struct Game {
     pub genre: &'static str,
     /// Where it was played. Empty in the top rows, which stay short.
     pub on: &'static str,
-    /// Expansions, or how far it got.
+    /// How far it got. Expansions are left out, as the owner asked.
     pub note: &'static str,
     /// A page that helped: its address and the text to show.
     pub help: Option<(&'static str, &'static str)>,
@@ -49,7 +49,7 @@ pub const COMPLETED: &[Game] = &[
     game("Star Wars Battlefront 2", "battlefront-2", "FPS, TPS, Linear", "Steam"),
     game("Vanquish", "vanquish", "TPS, Linear", "Steam"),
     game("Quantum Break", "quantum-break", "TPS, Linear", "Steam"),
-    game("High on Life", "high-on-life", "FPS, Adventure", "Steam").note("DLC: High on Knife"),
+    game("High on Life", "high-on-life", "FPS, Adventure", "Steam"),
     game("Metro 2033 Redux", "metro-2033", "FPS, Linear", "Steam"),
     game("Gungrave G.O.R.E", "gungrave-gore", "TPS, Linear", "Steam"),
     game("Star Wars: The Force Unleashed", "force-unleashed", "Action, Hack and Slash, Linear", "Steam"),
@@ -70,7 +70,7 @@ pub const COMPLETED: &[Game] = &[
     game("Deadpool", "deadpool", "Action, Adventure, Linear", "PC"),
     game("Suicide Squad: Kill the Justice League", "suicide-squad", "Action, Adventure, TPS, Open World", "Steam"),
     game("Marlow Briggs and the Mask of Death", "marlow-briggs", "Action, Adventure, Hack and Slash, Linear", "Steam"),
-    game("Sleeping Dogs", "sleeping-dogs", "Action, Adventure, Open World", "Steam").note("DLC: Nightmare in North Point, Year of the Snake"),
+    game("Sleeping Dogs", "sleeping-dogs", "Action, Adventure, Open World", "Steam"),
     game("Mad Max", "mad-max", "Action, Adventure, Open World", "Steam").help("https://steamcommunity.com/sharedfiles/filedetails/?id=515121221", "Map and guide"),
     game("Batman: Arkham Asylum", "arkham-asylum", "Action, Adventure, Linear", "Steam"),
     game("Call of Duty: Black Ops 6", "black-ops-6", "FPS, Linear", "Xbox"),
@@ -81,11 +81,11 @@ pub const COMPLETED: &[Game] = &[
     game("Titanfall 2", "titanfall-2", "FPS, Vehicular combat, Linear", "Steam"),
     game("Armored Core 6", "armored-core-6", "Vehicular combat, Linear", "PC").note("Good ending done, 2 more in NG+ and NG++").help("https://ac-companion.app/", "AC Companion"),
     game("Lies of P", "lies-of-p", "Action, RPG, Soulslike, Linear", "PC"),
-    game("Dark Souls 3", "dark-souls-3", "Action, RPG, Soulsborne, Linear", "PC").note("DLC: Ashes of Ariandel, The Ringed City"),
+    game("Dark Souls 3", "dark-souls-3", "Action, RPG, Soulsborne, Linear", "PC"),
     game("Doom (2016)", "doom", "FPS, Linear", "Steam"),
     game("Black Myth: Wukong", "black-myth-wukong", "Action, RPG, Linear", "Steam"),
-    game("Ghost of Tsushima", "ghost-of-tsushima", "Action, Adventure, Open World", "PC").note("DLC: Iki Island"),
-    game("Elden Ring", "elden-ring", "JRPG, Soulsborne, Open World", "Steam").note("DLC: Shadow of the Erdtree"),
+    game("Ghost of Tsushima", "ghost-of-tsushima", "Action, Adventure, Open World", "PC"),
+    game("Elden Ring", "elden-ring", "JRPG, Soulsborne, Open World", "Steam"),
     game("It Takes Two", "it-takes-two", "Co-op, Action, Adventure, Linear", "PS5"),
     game("Call of Duty: Infinite Warfare", "infinite-warfare", "FPS, Linear", "PC"),
     game("Battlefield 4", "battlefield-4", "FPS, Linear", "PC"),
