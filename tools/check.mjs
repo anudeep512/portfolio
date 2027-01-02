@@ -130,6 +130,17 @@ const jobs = [
     ok(await page.locator("figure .iso-svg").count() === await page.locator("figure").count(), "every drawing shows without scripts");
   },
   async () => {
+    const page = await open("games/");
+    const covers = page.locator(".covers img");
+    // Covers load as they come near the screen, so bring each one up first.
+    const broken = await covers.evaluateAll(async all => {
+      const bad = [];
+      for (const img of all) { img.loading = "eager"; await img.decode().catch(() => bad.push(img.src)); }
+      return bad;
+    });
+    ok(await covers.count() > 0 && !broken.length && !page.errors.length, `games: every cover loads ${broken} ${page.errors}`);
+  },
+  async () => {
     const page = await open("", {}, null);
     const links = await page.locator("main a").evaluateAll(all => all.map(a => a.target));
     ok(links.length > 0 && links.every(t => t === "_blank"), "links in the text open in a new tab");
@@ -157,11 +168,12 @@ const jobs = [
   },
   // No page may scroll sideways, in either colour mode.
   ...[[320, 568], [390, 844], [844, 390], [820, 1180], [1024, 768], [1440, 900], [2560, 1440]].map(([width, height]) => async () => {
-    for (const theme of ["dark", "light"]) for (const path of ["", "projects/", "work/", "blog/"]) {
+    for (const theme of ["dark", "light"]) for (const path of ["", "projects/", "work/", "games/", "blog/"]) {
       const page = await open(path, { viewport: { width, height } }, theme);
       await wait(200);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0 || page.errors.length) ok(false, `${width} wide, ${theme}, /${path}: ${over}px too wide ${page.errors}`);
+      if (SHOTS) await page.evaluate(() => Promise.all([...document.images].map(i => { i.loading = "eager"; return i.decode().catch(() => {}); })));
       if (SHOTS) await page.screenshot({ path: join(SHOTS, `${path.slice(0, -1) || "home"}-${width}-${theme}.png`), fullPage: true });
       await page.context().close();
     }
