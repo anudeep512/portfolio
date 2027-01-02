@@ -1,3 +1,4 @@
+use crate::games::{COMPLETED, Game, PLAYING, TOP};
 use leptos::prelude::*;
 
 pub struct Page {
@@ -11,6 +12,7 @@ pub const ALL: &[Page] = &[
     Page { name: "Home", path: "", about: "Anudeep Rao Perala, data engineer in Bengaluru. Streaming and large-scale analytics pipelines." },
     Page { name: "Projects", path: "projects", about: "Projects by Anudeep Rao Perala, each with a working drawing of what is inside." },
     Page { name: "Work", path: "work", about: "Where Anudeep Rao Perala has worked." },
+    Page { name: "Games", path: "games", about: "Games Anudeep Rao Perala has finished, is playing now, and likes most." },
     Page { name: "Blog", path: "blog", about: "Writing by Anudeep Rao Perala." },
 ];
 
@@ -227,6 +229,46 @@ fn work() -> impl IntoView {
     }
 }
 
+/// A cover with the facts under it. The big ones are on the first screen, so only the small ones wait to load.
+fn cover(game: &'static Game, big: bool) -> impl IntoView {
+    let (folder, width, height) = if big { ("large/", 600, 900) } else { ("", 340, 510) };
+    view! {
+        <li>
+            <img src=format!("../assets/games/{folder}{}.webp", game.cover) width=width height=height loading=(!big).then_some("lazy") decoding=(!big).then_some("async") alt=""/>
+            <h3>{game.name}</h3>
+            <p>{game.genre}</p>
+            {(!game.on.is_empty()).then(|| view! { <p>{game.on}</p> })}
+            {(!game.note.is_empty()).then(|| view! { <p>{game.note}</p> })}
+            {game.help.map(|(href, text)| view! { <p>{link(href, text)}</p> })}
+        </li>
+    }
+}
+
+fn games() -> impl IntoView {
+    view! {
+        <h1>"Games"</h1>
+        <ul class="find">
+            <li>
+                {fact(icon!("steam"), view! { {link("https://steamcommunity.com/profiles/76561199223009788", "GoDsNuT")}<i>" // friend code 1262744060"</i> })}
+                {fact(icon!("xbox"), link("https://www.xbox.com/en-US/play/user/GoDsNuT%237280", "GoDsNuT#7280"))}
+            </li>
+        </ul>
+        <div class="picks">
+            <section><h2>"Top 3"</h2><ol class="covers">{TOP.iter().map(|g| cover(g, true)).collect_view()}</ol></section>
+            <section><h2>"Playing now"</h2><ul class="covers">{PLAYING.iter().map(|g| cover(g, true)).collect_view()}</ul></section>
+        </div>
+        <section class="shelf">
+            <h2>"Completed"</h2>
+            <p class="facts">{COMPLETED.len()}" games, newest first"</p>
+            <ul class="covers">{COMPLETED.iter().map(|g| cover(g, false)).collect_view()}</ul>
+        </section>
+        <section class="shelf">
+            <h2>"OST links"</h2>
+            <p>"No links yet."</p>
+        </section>
+    }
+}
+
 fn blog() -> impl IntoView {
     view! { <h1>"Blog"</h1><p class="lead">"No posts yet."</p> }
 }
@@ -263,6 +305,7 @@ pub fn html(page: &Page, version: &str) -> String {
     let content = match page.path {
         "projects" => projects().into_any(),
         "work" => work().into_any(),
+        "games" => games().into_any(),
         "blog" => blog().into_any(),
         _ => home().into_any(),
     };

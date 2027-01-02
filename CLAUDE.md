@@ -1,6 +1,6 @@
 # Portfolio of Anudeep Rao Perala
 
-A personal site, live at <https://anudeep512.github.io/portfolio/>. It has 4 pages: Home, Projects, Work and Blog. A Rust program writes them as plain HTML. The drawings are SVG made at build time, and a small script moves them.
+A personal site, live at <https://anudeep512.github.io/portfolio/>. It has 5 pages: Home, Projects, Work, Games and Blog. A Rust program writes them as plain HTML. The drawings are SVG made at build time, and a small script moves them.
 
 Keep this file true. When a change makes a line here wrong, fix the line in the same change.
 
@@ -22,7 +22,7 @@ After any edit: build, `cargo test`, `node tools/check.mjs`, then look at the pi
 
 GitHub Pages serves the root of `main` with no build step. So:
 
-- **The built files are committed.** `index.html`, `projects/`, `work/`, `blog/`, `about/` and `assets/data.js` are written by the build. Never edit them by hand.
+- **The built files are committed.** `index.html`, `projects/`, `work/`, `games/`, `blog/`, `about/` and `assets/data.js` are written by the build. Never edit them by hand.
 - **Merging to `main` changes the live site** in under a minute. Work on a branch and open a pull request.
 - The site lives under `/portfolio/`, so every address must be relative (`./` from Home, `../` from the other pages).
 - Styles, scripts and the tab icon carry `?v=<fingerprint>`, set in `src/main.rs`. It changes with the files, so a browser never mixes a new page with old styles. An edit that skips the build keeps the old fingerprint.
@@ -33,6 +33,8 @@ GitHub Pages serves the root of `main` with no build step. So:
 | Path | What it is |
 | --- | --- |
 | `src/pages.rs` | Every word on the site and the layout of each page |
+| `src/games.rs` | The games on the Games page |
+| `assets/games/` | Their covers. `large/` has the ones at the top of the page |
 | `src/main.rs` | Writes the files, sets the fingerprint, holds the test |
 | `assets/icon.svg` | The browser tab icon |
 | `src/icons/` | Skill, employer and interface icons. Sources are in `LICENCE.txt` there |
@@ -84,6 +86,8 @@ The owner chose these. Don't undo one without asking.
 **Projects:** words on the left, a working drawing on the right. The title links to the repository. Under each drawing there's a hint and a live reading. The strip above it, with a figure number and a title, was removed: don't bring it back.
 
 **Work:** logo, employer and role, dates at the right, plain bullet points, then the tools as icons with names. The points were once in boxes and looked cluttered.
+
+**Games:** Steam and Xbox profiles in icon tiles, as on Home. Then Top 3 and Playing now share one row of 5 big covers, then every completed game as a smaller cover, newest first, then OST links. Completion dates are left out, as the owner asked. Covers are the official store art, never redrawn. Only the small ones load lazily.
 
 **Links:** links in the text open in a new tab, through `link()` in `src/pages.rs`. The menu stays in the same tab. The email is a link that reads "E-Mail", and the address is never shown as text.
 
@@ -158,9 +162,10 @@ What a reading says must come from what the drawing really does. Never show a ma
 
 - **Add a skill:** put an SVG with a `viewBox` in `src/icons/`, use `currentColor` if the mark is black or white, make its ids unique across the page, note its source in `LICENCE.txt`, and add it to `SKILLS`. Names longer than 16 letters take two columns by themselves.
 - **Add a job:** another `job(place(...), ...)` in `work()`. Only the current job passes `true`.
+- **Add a game:** a line at the top of `COMPLETED` in `src/games.rs`, and its official 2:3 cover as `assets/games/<cover>.webp`, 340 by 510 pixels. Games in `TOP` and `PLAYING` also need a 600 by 900 one in `assets/games/large/`. `cargo test` fails if a cover is missing.
 - **Add a page:** an entry in `ALL`, a function, and a branch in `html()`. The menu builds itself.
 
 ## Known limits
 
 - Checked in Chromium only, not in Safari or Firefox.
-- Blog has no posts yet.
+- Blog has no posts yet, and OST links on Games is waiting for the owner's list.

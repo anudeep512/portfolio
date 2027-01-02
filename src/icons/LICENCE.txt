@@ -4,7 +4,7 @@ From Devicon (https://devicon.dev), MIT licence, copyright (c) 2015 konpa:
 c, cplusplus, express, java, javascript, kafka, kotlin, nodejs, postgresql, python, pytorch, react, tensorflow, vertx
 
 From Simple Icons (https://simpleicons.org), CC0 1.0:
-avro, claude, copilot, flink, goldman-sachs, opencode, singlestore, snowflake, x
+avro, claude, copilot, flink, goldman-sachs, opencode, singlestore, snowflake, steam, x, xbox
 
 devin.svg is from devin.ai. assets/iit-hyderabad.webp is cut from the logo on iith.ac.in.
 sql.svg, spacy.svg, rasa.svg and on-device.svg were drawn for this site.
@@ -12,6 +12,7 @@ sql.svg, spacy.svg, rasa.svg and on-device.svg were drawn for this site.
 codex.svg is from Lobe Icons (https://github.com/lobehub/lobe-icons), MIT licence, copyright (c) 2023 LobeHub. pi.svg is from pi.dev.
 role, pin, clock, mail, github and linkedin follow Feather (https://feathericons.com), MIT licence, copyright (c) 2013-present Cole Bemis.
 In assets, jee.webp is cut from the logo on jeeadv.ac.in, nta.webp is from nta.gov.in, hbcse.webp is from olympiads.hbcse.tifr.res.in and kvpy.webp is the KVPY logo.
+The covers in assets/games are the official store art from Steam and the Xbox store. They belong to the publishers and only name the games.
 
 The MIT License (MIT)
 

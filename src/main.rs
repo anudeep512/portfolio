@@ -1,4 +1,5 @@
 //! Writes every page as a plain HTML file. Run `tools/build.sh` rather than this directly.
+mod games;
 mod pages;
 
 use std::{fs, hash::{DefaultHasher, Hash, Hasher}, io, path::Path};
@@ -42,6 +43,15 @@ mod tests {
                 assert!(html.contains(&href), "{} lacks {href}", page.name);
             }
             assert_eq!(html.matches("aria-current=\"page\"").count(), 1, "{}", page.name);
+        }
+    }
+
+    #[test]
+    fn every_game_has_a_cover() {
+        use crate::games::*;
+        let big = TOP.iter().chain(PLAYING).map(|g| format!("large/{}", g.cover));
+        for cover in COMPLETED.iter().map(|g| g.cover.to_string()).chain(big) {
+            assert!(std::path::Path::new(&format!("assets/games/{cover}.webp")).exists(), "{cover}");
         }
     }
 }
